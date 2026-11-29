@@ -1,4 +1,5 @@
 import mysql from 'mysql2/promise';
+import { MAX_PREPARED_STATEMENTS } from '@/lib/dbLimits';
 
 // Singleton pool, reused across all API route invocations in the same process.
 let pool: mysql.Pool | null = null;
@@ -14,6 +15,7 @@ export function getPool(): mysql.Pool {
       waitForConnections: true,
       connectionLimit:    10,
       queueLimit:         0,
+      maxPreparedStatements: MAX_PREPARED_STATEMENTS,
       timezone:           '+00:00',
     });
   }
