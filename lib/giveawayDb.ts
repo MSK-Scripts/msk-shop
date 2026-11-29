@@ -1,4 +1,5 @@
 import mysql from 'mysql2/promise';
+import { MAX_PREPARED_STATEMENTS } from '@/lib/dbLimits';
 
 // Separate, read-only connection pool for the Giveaway-Bot database.
 //
@@ -22,6 +23,7 @@ export function getGiveawayPool(): mysql.Pool {
       waitForConnections: true,
       connectionLimit:    5,
       queueLimit:         0,
+      maxPreparedStatements: MAX_PREPARED_STATEMENTS,
       timezone:           '+00:00',
     });
   }
