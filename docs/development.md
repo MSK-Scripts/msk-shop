@@ -22,7 +22,7 @@ Stack, project layout, database, configuration, security architecture and stylin
 | Auth | CFX.re (FiveM) and Discord OAuth via Tebex for purchases, separate Discord OAuth apps for the dashboards and `/admin` |
 | Tests | Vitest 5 with `@vitest/coverage-v8` (1388 tests in 85 files under `tests/`) |
 | Linting | ESLint 10 flat config with `eslint-config-next` 16, run through the ESLint CLI |
-| Runtime | Node.js 24 (local, CI and production) |
+| Runtime | Node.js 26 (local, CI and production) |
 | Server | Debian, Apache2 reverse proxy, systemd |
 | Bot process manager | PM2 (`pm2-musiker15.service`) |
 | CI/CD | GitHub Actions: CI gate plus a server-side git deploy on push to `main` |

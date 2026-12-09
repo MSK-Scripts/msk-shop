@@ -12,7 +12,7 @@ It used to sell FiveM resources through the Tebex Headless API; since November 2
 
 ## Quick start
 
-Requirements: Node.js 24, a MariaDB or MySQL database and a Tebex Headless project.
+Requirements: Node.js 26 (24 or newer works), a MariaDB or MySQL database and a Tebex Headless project.
 
 ```bash
 npm install

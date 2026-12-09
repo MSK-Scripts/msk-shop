@@ -42,7 +42,7 @@ There are a few more workflows in the repo: `codeql.yml` (code scanning), `code-
 
 ### Requirements
 
-- Node.js 24.x
+- Node.js 26.x
 - npm
 - MariaDB or MySQL
 - Apache2 with `mod_proxy`, `mod_ssl`, `mod_rewrite`, `mod_headers`
