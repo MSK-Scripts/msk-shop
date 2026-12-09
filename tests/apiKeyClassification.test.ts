@@ -14,12 +14,14 @@ const GUILD = '123456789012345678'
 /** The stored row the route compares an incoming change against. */
 function serveGuild(row: Partial<{
   tier: string; stats_excluded: number; key_origin: string; stripe_subscription_id: string | null
+  expires_at: string | null
 }> = {}) {
   const guild = {
     tier:                   'basic',
     stats_excluded:         0,
     key_origin:             'normal',
     stripe_subscription_id: null,
+    expires_at:             null,
     ...row,
   }
   ;(queryOne as Mock).mockImplementation(async (sql: string, params: unknown[]) => {
@@ -131,5 +133,59 @@ describe('PATCH /api/admin/api-keys/[guildId]', () => {
       { params: Promise.resolve({ guildId: 'nope' }) },
     )
     expect(res.status).toBe(400)
+  })
+})
+
+describe('PATCH duration of a paid tier', () => {
+  it('sets the end date that many months from now and audits it', async () => {
+    serveGuild({ tier: 'basic' })
+    const res = await call({ tier: 'premium', duration: 3 })
+    expect(res.status).toBe(200)
+    const [sql, params] = (query as Mock).mock.calls[0]
+    expect(sql).toContain('expires_at = DATE_ADD(NOW(), INTERVAL ? MONTH)')
+    expect(params).toEqual(['premium', 3, GUILD])
+    const actions = (writeAudit as Mock).mock.calls.map(c => c[1])
+    expect(actions).toEqual(['api_key.change_tier', 'api_key.change_expiry'])
+  })
+
+  it('clears the end date for permanently', async () => {
+    serveGuild({ tier: 'premium', expires_at: '2027-01-01T00:00:00.000Z' })
+    await call({ tier: 'premium', duration: 'permanent' })
+    expect((query as Mock).mock.calls[0][0]).toContain('expires_at = NULL')
+  })
+
+  it('writes nothing for permanently when there is no end date', async () => {
+    serveGuild({ tier: 'premium', expires_at: null })
+    expect((await call({ tier: 'premium', duration: 'permanent' })).status).toBe(200)
+    expect(query).not.toHaveBeenCalled()
+    expect(writeAudit).not.toHaveBeenCalled()
+  })
+
+  // Stripe owns the end date of a subscription; the webhook would overwrite a
+  // date set here, and until then the admin would show a false one.
+  it('refuses a duration on a key with a Stripe subscription', async () => {
+    serveGuild({ tier: 'premium', stripe_subscription_id: 'sub_123' })
+    expect((await call({ duration: 6 })).status).toBe(409)
+    expect(query).not.toHaveBeenCalled()
+  })
+
+  it('refuses a duration on a Basic key', async () => {
+    serveGuild({ tier: 'premium' })
+    expect((await call({ tier: 'basic', duration: 6 })).status).toBe(400)
+    expect(query).not.toHaveBeenCalled()
+  })
+
+  it('accepts only the offered durations', async () => {
+    for (const bad of [2, '3', 0, -1, 'forever', null]) {
+      serveGuild({ tier: 'premium' })
+      expect((await call({ duration: bad })).status).toBe(400)
+    }
+    expect(query).not.toHaveBeenCalled()
+  })
+
+  it('drops the end date when the tier is set back to Basic by hand', async () => {
+    serveGuild({ tier: 'premium', expires_at: '2027-01-01T00:00:00.000Z' })
+    await call({ tier: 'basic' })
+    expect((query as Mock).mock.calls[0][0]).toContain('expires_at = NULL')
   })
 })

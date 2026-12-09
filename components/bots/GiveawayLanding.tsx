@@ -1,6 +1,7 @@
 import { ArrowRight, Translate as Languages } from '@/components/icons'
 
 import { BotCrossLink } from '@/components/bots/BotCrossLink'
+import { LocaleLink as Link } from '@/components/i18n/LocaleLink'
 import { Section, TextLink } from '@/components/home/Section'
 import { FactList } from '@/components/page/FactList'
 import { Accent, HeroFacts, PageHero } from '@/components/page/PageHero'
@@ -83,6 +84,13 @@ export function GiveawayLanding({ lang }: { lang: Lang }) {
         }
         aside={<HeroFacts label={t.badge} lead={home.bot_price_giveaway} items={t.highlights} />}
       >
+        {/* Same line as on the ticket bot page: a link to the live figures. */}
+        <p className="max-w-[46ch] text-small text-[var(--color-band-muted)]">
+          {t.heroProof}{' '}
+          <Link href="/discord/giveaway-bot/stats" className="font-semibold text-[var(--color-band-accent)] underline underline-offset-4 hover:text-[var(--color-band-foreground)]">
+            {t.heroProofCta}
+          </Link>
+        </p>
         {/* A plain <a>, see the ticket bot page for why. */}
         <p className="text-small">
           <a

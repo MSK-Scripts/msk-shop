@@ -6,7 +6,7 @@ import { TIER_CONFIG }     from '@/lib/tiers'
  * show them: `app/[lang]/(site)/discord/ticket-bot/stats/page.tsx` (first render) and
  * `app/api/stats/route.ts` (the 60 s poll behind it).
  *
- * Both used to carry their own copy of these sixteen queries, byte for byte.
+ * Both used to carry their own copy of these queries, byte for byte.
  * That is the arrangement `lib/giveawayStats.ts` already avoids for the
  * giveaway side, and the copies had started to matter: this change adds two
  * counts and alters the exclusion rule in every single query, which is
@@ -23,9 +23,6 @@ import { TIER_CONFIG }     from '@/lib/tiers'
  */
 
 interface CountRow { total: number }
-interface AvgRow   { avg_bytes: number | null }
-interface SumRow   { sum_bytes: number | null }
-interface MaxRow   { max_bytes: number | null }
 interface TierRow  { tier: string; count: number }
 
 export interface Stats {
@@ -33,9 +30,7 @@ export interface Stats {
   transcripts:                number
   apiKeys:                    number
   tiers:                      Record<string, number>
-  avgTranscriptBytes:         number
   attachments:                number
-  avgAttachmentBytes:         number
   subscriptions:              number
   subscriptionTiers:          Record<string, number>
   /**
@@ -51,10 +46,8 @@ export interface Stats {
   customDomains:              number
   hostedBots:                 number
   newGuilds30d:               number
-  totalStorageBytes:          number
   transcripts30d:             number
   transcriptsWithAttachments: number
-  maxTranscriptBytes:         number
 }
 
 /**
@@ -72,9 +65,7 @@ export const EMPTY_STATS: Stats = {
   transcripts:                0,
   apiKeys:                    0,
   tiers:                      zeroTiers(),
-  avgTranscriptBytes:         0,
   attachments:                0,
-  avgAttachmentBytes:         0,
   subscriptions:              0,
   subscriptionTiers:          zeroTiers(),
   giveawayKeys:               0,
@@ -82,10 +73,8 @@ export const EMPTY_STATS: Stats = {
   customDomains:              0,
   hostedBots:                 0,
   newGuilds30d:               0,
-  totalStorageBytes:          0,
   transcripts30d:             0,
   transcriptsWithAttachments: 0,
-  maxTranscriptBytes:         0,
 }
 
 /**
@@ -104,9 +93,7 @@ export async function loadTicketbotStats(): Promise<Stats> {
       transcripts,
       apiKeys,
       tierRows,
-      avgTranscript,
       attachments,
-      avgAttachment,
       subscriptions,
       subscriptionTierRows,
       giveawayKeys,
@@ -114,18 +101,13 @@ export async function loadTicketbotStats(): Promise<Stats> {
       customDomains,
       hostedBots,
       newGuilds30d,
-      sumTranscript,
-      sumAttachment,
       transcripts30d,
       transcriptsWithAttachments,
-      maxTranscript,
     ] = await Promise.all([
       queryOne<CountRow>('SELECT COUNT(*) AS total FROM ticketbot_transcripts'),
       queryOne<CountRow>(`SELECT COUNT(*) AS total FROM ticketbot_guilds WHERE ${COUNTED}`),
       query<TierRow>(`SELECT tier, COUNT(*) AS count FROM ticketbot_guilds WHERE ${COUNTED} GROUP BY tier`),
-      queryOne<AvgRow>('SELECT AVG(file_size_bytes) AS avg_bytes FROM ticketbot_transcripts'),
       queryOne<CountRow>('SELECT COUNT(*) AS total FROM ticketbot_attachments'),
-      queryOne<AvgRow>('SELECT AVG(file_size_bytes) AS avg_bytes FROM ticketbot_attachments'),
       queryOne<CountRow>(`SELECT COUNT(*) AS total FROM ticketbot_guilds WHERE ${COUNTED} AND stripe_subscription_id IS NOT NULL AND tier <> 'basic'`),
       query<TierRow>(`SELECT tier, COUNT(*) AS count FROM ticketbot_guilds WHERE ${COUNTED} AND stripe_subscription_id IS NOT NULL AND tier <> 'basic' GROUP BY tier`),
       queryOne<CountRow>(`SELECT COUNT(*) AS total FROM ticketbot_guilds WHERE ${COUNTED} AND key_origin = 'giveaway'`),
@@ -133,11 +115,8 @@ export async function loadTicketbotStats(): Promise<Stats> {
       queryOne<CountRow>(`SELECT COUNT(*) AS total FROM ticketbot_guilds WHERE ${COUNTED} AND domain_status = 'active'`),
       queryOne<CountRow>(`SELECT COUNT(*) AS total FROM ticketbot_guilds WHERE ${COUNTED} AND is_hosted = 1`),
       queryOne<CountRow>(`SELECT COUNT(*) AS total FROM ticketbot_guilds WHERE ${COUNTED} AND created_at >= NOW() - INTERVAL 30 DAY`),
-      queryOne<SumRow>('SELECT SUM(file_size_bytes) AS sum_bytes FROM ticketbot_transcripts'),
-      queryOne<SumRow>('SELECT SUM(file_size_bytes) AS sum_bytes FROM ticketbot_attachments'),
       queryOne<CountRow>('SELECT COUNT(*) AS total FROM ticketbot_transcripts WHERE created_at >= NOW() - INTERVAL 30 DAY'),
       queryOne<CountRow>('SELECT COUNT(*) AS total FROM ticketbot_transcripts WHERE has_attachments = TRUE'),
-      queryOne<MaxRow>('SELECT MAX(file_size_bytes) AS max_bytes FROM ticketbot_transcripts'),
     ])
 
     const tierMap = zeroTiers()
@@ -151,9 +130,7 @@ export async function loadTicketbotStats(): Promise<Stats> {
       transcripts:                Number(transcripts?.total ?? 0),
       apiKeys:                    Number(apiKeys?.total ?? 0),
       tiers:                      tierMap,
-      avgTranscriptBytes:         avgTranscript?.avg_bytes ? Math.round(Number(avgTranscript.avg_bytes)) : 0,
       attachments:                Number(attachments?.total ?? 0),
-      avgAttachmentBytes:         avgAttachment?.avg_bytes ? Math.round(Number(avgAttachment.avg_bytes)) : 0,
       subscriptions:              Number(subscriptions?.total ?? 0),
       subscriptionTiers:          subscriptionTierMap,
       giveawayKeys:               Number(giveawayKeys?.total ?? 0),
@@ -161,10 +138,8 @@ export async function loadTicketbotStats(): Promise<Stats> {
       customDomains:              Number(customDomains?.total ?? 0),
       hostedBots:                 Number(hostedBots?.total ?? 0),
       newGuilds30d:               Number(newGuilds30d?.total ?? 0),
-      totalStorageBytes:          Number(sumTranscript?.sum_bytes ?? 0) + Number(sumAttachment?.sum_bytes ?? 0),
       transcripts30d:             Number(transcripts30d?.total ?? 0),
       transcriptsWithAttachments: Number(transcriptsWithAttachments?.total ?? 0),
-      maxTranscriptBytes:         maxTranscript?.max_bytes ? Number(maxTranscript.max_bytes) : 0,
     }
   } catch (err) {
     console.error('[Stats] DB error:', err)

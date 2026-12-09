@@ -82,8 +82,13 @@ export function FigureList({ figures, headingId, heading }: { figures: Figure[];
 export interface BreakdownItem {
   key:   string
   label: string
-  /** Fill of the bar segment. */
-  bg:    string
+  /**
+   * Fill of the bar segment. Without one the value keeps its tile but stays
+   * out of the bar, and the bar shares its width among the others only. Used
+   * where one value dwarfs the rest (ended giveaways) and would leave the
+   * others as slivers.
+   */
+  bg?:   string
   /** Text colour of the label; each pair is in tests/contrast.test.ts on the muted tile. */
   text:  string
 }
@@ -101,14 +106,18 @@ export function Breakdown({
   label: string
   lang:  Lang
 }) {
+  // The tiles keep their share of the full total; the bar only spans the
+  // items that have a segment.
+  const barTotal = items.reduce((sum, { key, bg }) => sum + (bg ? (data[key] ?? 0) : 0), 0)
+
   return (
     <section className="@container grid content-start gap-4 border-t border-[var(--color-border)] pt-5">
       <h2 className="font-display text-h3 font-[650]">{label}</h2>
 
-      {total > 0 ? (
+      {barTotal > 0 ? (
         <div aria-hidden className="flex h-3 gap-px overflow-hidden rounded-full">
           {items.map(({ key, bg }) => {
-            const pct = ((data[key] ?? 0) / total) * 100
+            const pct = bg ? ((data[key] ?? 0) / barTotal) * 100 : 0
             return pct > 0 ? (
               // A width from data has no class; style-src-attr allows it (proxy.ts).
               <div key={key} className={cn(bg, 'transition-all')} style={{ width: `${pct}%` }} />

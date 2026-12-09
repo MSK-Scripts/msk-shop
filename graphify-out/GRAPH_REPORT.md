@@ -1,31 +1,31 @@
-# Graph Report - msk-shop  (2026-11-05)
+# Graph Report - msk-shop  (2026-12-09)
 
 ## Corpus Check
-- 561 files · ~395,817 words
+- 573 files · ~404,560 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 3611 nodes · 10962 edges · 194 communities (168 shown, 26 thin omitted)
+- 3665 nodes · 11043 edges · 192 communities (167 shown, 25 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 127 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `32b9ed95`
+- Built from commit: `56eee3fb`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - legalForms.ts
-- productView.ts
+- products.ts
 - getClientIp
 - devDependencies
-- ImagesArea.tsx
+- dashboard-host/route.ts
 - dependencies
 - Design System: MSK Scripts Shop
 - ResourcesClient.tsx
 - TypeScript Configuration
 - routes.ts
-- useLang
+- Header.tsx
 - scripts/deploy.sh (Server Deploy Script)
 - imageUploads.ts
 - Tebex API Reference (5 HTTP APIs)
@@ -35,23 +35,23 @@
 - adminImages.ts
 - botDashboardProxy.ts
 - domain/route.ts
-- DomainsArea.tsx
-- LangProvider.tsx
-- ticket-bot/OverviewArea.tsx
+- fivem/page.tsx
+- authorizeGuild
+- useLang
 - botProvision.ts
 - getRequestLang
 - sponsorLink.ts
-- useAdminCopy
+- admin/page.tsx
 - giveawaySectionMetadata
-- GiveawayActions.tsx
+- categories/[id]/page.tsx
 - package.json
 - Footer.tsx
-- TicketBotShell.tsx
+- Tier
 - NPM Scripts
-- RowMenu
-- WithdrawalClient.tsx
-- ticketBotAreas.test.ts
-- writeAudit
+- imagePipeline.ts
+- LangProvider.tsx
+- adminFixtures.ts
+- helpers.ts
 - Privacy Policy (EN)
 - [name]/page.tsx
 - Hosted Bot Management Service
@@ -59,10 +59,10 @@
 - Stripe Reconciliation Script
 - giveawaySubPageMetadata
 - Terms & Conditions (EN)
-- i18n.ts
+- tools/page.tsx
 - Giveaway Bot Marketing
 - File Cleanup Script
-- Lang
+- i18n.ts
 - bot-provision.js
 - adminMask.ts
 - Subscription and SSL Terms
@@ -93,31 +93,31 @@
 - MSK Giveaway Bot
 - MSK Scripts Shop (headless storefront)
 - URL Shortener Marketing
-- uploadSession.ts
+- images/upload/route.ts
 - Code Coverage CI
 - Auth URL Utilities
 - deploy.sh
 - VHost Creation Scripts
 - loadGuilds.ts
-- lib/tebex.ts
+- cart.test.ts
 - ticket-bot/stats/StatsClient.tsx
-- proxy.ts
+- bot-control/route.ts
 - Discord Statistics Integration
 - ESLint Configuration
 - Dependency Management Workflows
 - GitHub Issue Templates
 - CodeQL Security Analysis
 - Deployment Workflows
-- Next.js Configuration
+- nextConfig.test.ts
 - VHost Deletion Scripts
 - Tailwind CSS Configuration
 - contrast.test.ts
 - Localization Route Testing
-- adminRequests.ts
+- fillCopy
 - Tebex Statistics Script
-- routes.test.ts
+- admin/coupons/route.ts
 - LocaleLink.tsx
-- categories/[id]/page.tsx
+- productView.ts
 - stripe/route.ts
 - Documentation Assets
 - routeGuards.test.ts
@@ -126,35 +126,35 @@
 - Operations
 - schema.sql
 - Development
-- GiveawayProvider.tsx
+- env/route.ts
 - jsonLd.ts
 - Sitemap Route
-- Button.tsx
+- ImagesArea.tsx
 - absoluteUrl
 - image-ingest.js
 - giveawaySession.ts
 - Transcript Service Terms
-- adminApi.ts
+- adminNavLocked.test.ts
 - [server]/sectionPage.tsx
-- NewsPopupArea.tsx
-- ThemeProvider.tsx
+- newsPopup.ts
+- llms.ts
 - [guildId]/route.ts
 - images/page.tsx
-- GiveawaysArea.tsx
+- TranscriptsArea.tsx
 - sponsors.ts
 - reveal/route.ts
 - Data Processing Agreement (AVV)
 - Vereinbarung zur Auftragsverarbeitung (AVV)
-- lang.ts
-- fillCopy
-- transcript/upload/route.ts
+- serverLang.ts
+- api/images/route.ts
+- query
 - peds.js
 - imageSyncCheck.ts
-- query
-- cn
+- db.ts
+- sendMail
 - image-pedshot-prepare.js
 - images.ts
-- LegalContent.tsx
+- pageSeo.ts
 - tiers.ts
 - image-sync-check.js
 - items.js
@@ -165,35 +165,33 @@
 - data/route.ts
 - image-label-import.js
 - Label-Generatoren
-- url/route.ts
-- sharp
+- ticket-bot/verify/VerifyClient.tsx
+- overrides
 - bot-vhost-create.sh
 - msk-cron.sh
 - loadSession.ts
-- react-dom
+- shopStats.ts
 - giveaway/auth/callback/route.ts
 - ticketbotStats.ts
 - bot-vhost-delete.sh
 - Pricing migration, 2026-09-19
-- giveawayStats.ts
-- HostingSetup.tsx
+- giveawayDb.ts
+- adminImageFiles.test.ts
 - a11yPreferences.test.ts
-- cart/page.tsx
+- labelImportScript.test.ts
 - softNotFound.test.ts
-- AddToCartButton
-- @phosphor-icons/react
+- @fontsource-variable/source-sans-3
+- stripe
 - discordPermissions.test.ts
-- react
+- zustand
 - migrate-stats-ignored.js
 - Admin dashboard
-- (site)/layout.tsx
 - 003-site-settings.sql
-- robots.ts
 - GallerySearch
-- adminNavLocked.test.ts
+- adminApi.ts
 - adminRequests.test.ts
 - 004-sponsor-links.sql
-- giveawayModel.ts
+- cn
 - Features
 - Datenbank-Migrationen
 - dashboard/layout.tsx
@@ -203,20 +201,20 @@
 2. `getRequestLang()` - 106 edges
 3. `Lang` - 104 edges
 4. `useLang()` - 99 edges
-5. `query()` - 89 edges
+5. `query()` - 90 edges
 6. `publicPath()` - 77 edges
-7. `Button` - 73 edges
-8. `useAdminCopy()` - 70 edges
+7. `Button` - 72 edges
+8. `useAdminCopy()` - 71 edges
 9. `LocaleLink()` - 65 edges
-10. `fillCopy()` - 59 edges
+10. `fillCopy()` - 62 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `html()` --indirect_call--> `LangProvider()`  [INFERRED]
   tests/dashboardShell.test.ts → components/i18n/LangProvider.tsx
 - `npm ci --no-audit im Deploy` --semantically_similar_to--> `Production-Tree-Only Audit Gate`  [INFERRED] [semantically similar]
   docs/DEPLOYMENT.md → .github/workflows/ci.yml
-- `LoginPage()` --calls--> `getRequestLang()`  [EXTRACTED]
-  app/[lang]/(site)/login/page.tsx → lib/serverLang.ts
+- `NotFound()` --calls--> `getRequestLang()`  [EXTRACTED]
+  app/[lang]/(site)/not-found.tsx → lib/serverLang.ts
 - `StatusBadge()` --calls--> `cn()`  [EXTRACTED]
   app/[lang]/(site)/tools/images/upload/UploadClient.tsx → lib/utils.ts
 - `save()` --indirect_call--> `draft()`  [INFERRED]
@@ -237,155 +235,155 @@
 - **CI/CD Pipeline (CI gates Deploy)** — github_workflows_deploy, github_workflows_dependency_review [INFERRED 0.75]
 - **Contribution Governance Docs** — contributing, code_of_conduct, github_pull_request_template, github_issue_template_bug_report, github_issue_template_feature_request [INFERRED 0.75]
 
-## Communities (194 total, 26 thin omitted)
+## Communities (192 total, 25 thin omitted)
 
 ### Community 0 - "legalForms.ts"
-Cohesion: 0.09
-Nodes (53): dynamic, POST(), dynamic, POST(), badRequest(), clientIpOrNull(), deliverReceipts(), mailLangFrom() (+45 more)
+Cohesion: 0.10
+Nodes (48): dynamic, POST(), dynamic, POST(), badRequest(), clientIpOrNull(), deliverReceipts(), mailLangFrom() (+40 more)
 
-### Community 1 - "productView.ts"
-Cohesion: 0.06
-Nodes (68): AdminPackage, AllAccessPage(), generateMetadata(), revalidate, subscription(), generateMetadata(), generateStaticParams(), isMarkedUnknown() (+60 more)
+### Community 1 - "products.ts"
+Cohesion: 0.08
+Nodes (39): AdminPackage, Catalog(), ProductBuyBox(), Props, BuyOption, optionFor(), CartLine, cartLines() (+31 more)
 
 ### Community 2 - "getClientIp"
-Cohesion: 0.09
-Nodes (44): getBasketCreateAuth(), getTebexAuth, TEBEX_BASE, TEBEX_HEADERS, GET(), DELETE(), POST(), POST() (+36 more)
+Cohesion: 0.20
+Nodes (16): getBasketCreateAuth(), getTebexAuth, TEBEX_BASE, TEBEX_HEADERS, GET(), DELETE(), POST(), POST() (+8 more)
 
 ### Community 3 - "devDependencies"
 Cohesion: 0.07
 Nodes (27): eslint, eslint-config-next, devDependencies, eslint, eslint-config-next, postcss, tailwindcss, @tailwindcss/postcss (+19 more)
 
-### Community 4 - "ImagesArea.tsx"
-Cohesion: 0.06
-Nodes (38): runImageSyncCheck(), ADMIN_GUIDE_URL, Catalog, CatalogItem, ChipOption, FIELD_NAME, FilterChips(), FlashMessage (+30 more)
+### Community 4 - "dashboard-host/route.ts"
+Cohesion: 0.19
+Nodes (23): dynamic, execAsync, POST(), runtime, DashboardHostError, execFileAsync, generateDashboardHost(), isGeneratedHost() (+15 more)
 
 ### Community 5 - "dependencies"
 Cohesion: 0.07
-Nodes (27): clsx, @fontsource-variable/archivo, @fontsource-variable/source-sans-3, mysql2, next-themes, nodemailer, dependencies, clsx (+19 more)
+Nodes (29): clsx, @fontsource-variable/archivo, mysql2, next-themes, nodemailer, dependencies, clsx, @fontsource-variable/archivo (+21 more)
 
 ### Community 6 - "Design System: MSK Scripts Shop"
 Cohesion: 0.10
 Nodes (21): Accessibility, Adding a colour, Adding an icon, Base (`components/ui`), Colour, Components, Contrast, Dashboards (`components/dashboard`) (+13 more)
 
 ### Community 7 - "ResourcesClient.tsx"
-Cohesion: 0.07
-Nodes (38): dynamic, GET(), ResourcesPage(), formatNum(), formatSigned(), ResourceCard(), ResourcesClient(), TrendBadge() (+30 more)
+Cohesion: 0.06
+Nodes (38): dynamic, GET(), FreeScriptsPage(), serverCounts(), ResourcesPage(), formatNum(), formatSigned(), ResourceCard() (+30 more)
 
 ### Community 8 - "TypeScript Configuration"
 Cohesion: 0.07
 Nodes (27): dom, dom.iterable, esnext, .next/dev/types/**/*.ts, next-env.d.ts, .next/types/**/*.ts, node_modules, **/*.ts (+19 more)
 
 ### Community 9 - "routes.ts"
-Cohesion: 0.11
-Nodes (25): ProductIndex, productTarget, comparePatterns(), EXEMPT_EXACT, EXEMPT_PREFIXES, fill(), FIVEM_PAGES, hasClosingBand() (+17 more)
+Cohesion: 0.07
+Nodes (44): BLOCKED, QUERY_BLOCKED, robots(), LANGS, ProductIndex, productTarget, RETIRED_PRODUCTS, RetiredProduct (+36 more)
 
-### Community 10 - "useLang"
-Cohesion: 0.13
-Nodes (27): About(), Hero(), useLang(), LanguageDropdown(), LanguageLinks(), languages, rememberLanguage(), CaretDown (+19 more)
+### Community 10 - "Header.tsx"
+Cohesion: 0.10
+Nodes (29): ServerSwitcher(), ServerSwitcherCopy, SwitcherServer, About(), Hero(), LanguageDropdown(), LanguageLinks(), languages (+21 more)
 
 ### Community 11 - "scripts/deploy.sh (Server Deploy Script)"
 Cohesion: 0.11
 Nodes (24): CI Job: Audit (production tree), CI Job: Build, CI Workflow (msk-shop), Dependabot Secret Fallback Placeholders, CI Job: Lint, Production-Tree-Only Audit Gate, CI Job: Test, CI Job: Typecheck (+16 more)
 
 ### Community 12 - "imageUploads.ts"
-Cohesion: 0.07
-Nodes (55): dynamic, failureResponse(), POST, dynamic, GET(), POST(), categoryExists(), moveAdminImage() (+47 more)
+Cohesion: 0.11
+Nodes (30): dynamic, GET, dynamic, failureResponse(), POST, categoryExists(), buildVariants(), trimAndPad() (+22 more)
 
 ### Community 13 - "Tebex API Reference (5 HTTP APIs)"
 Cohesion: 0.15
 Nodes (17): Moritz Kohm (data controller / licensor), Stripe Payments Europe, Ltd. (subscriptions), Tebex Limited (payment MoR, UK), Imprint (EN), Impressum (DE), 8-permission admin model + is_owner, Admin Dashboard Implementation Plan, Admin route auth pattern (authorizeAdmin → rate limit → Plugin call → writeAudit) (+9 more)
 
 ### Community 14 - "sitemap.ts"
-Cohesion: 0.16
-Nodes (16): dynamic, GET, generateStaticParams(), GET(), revalidate, productUpdatedAt(), bothLanguages(), buildSitemapEntries() (+8 more)
+Cohesion: 0.27
+Nodes (9): GET(), revalidate, bothLanguages(), buildSitemapEntries(), escapeXml(), renderSitemapXml(), SITEMAP_STYLESHEET, SitemapEntry (+1 more)
 
 ### Community 15 - "ticketBotApi.ts"
-Cohesion: 0.11
-Nodes (30): BotAddress(), launchFallback(), setupAddress(), check(), remove(), save(), RemoveHosting(), remove() (+22 more)
+Cohesion: 0.08
+Nodes (44): launchFallback(), setupAddress(), confirmStop(), runAction(), runUpdate(), DashboardDomainCard(), call(), remove() (+36 more)
 
 ### Community 16 - "TemplatesArea.tsx"
-Cohesion: 0.11
-Nodes (35): PreviewPanel(), FirstClickTag(), NewGiveawayPage(), PrizeSection(), durationInput, durationSeconds(), hasOwnConditions(), FlashNotice() (+27 more)
+Cohesion: 0.04
+Nodes (109): PreviewPanel(), useGiveawayPreview(), FirstClickTag(), DeletionInfo, GiveawayActions(), act(), extend(), remove() (+101 more)
 
 ### Community 17 - "adminImages.ts"
-Cohesion: 0.08
-Nodes (35): DELETE, dynamic, moveFailure(), PATCH, dynamic, GET, ADMIN_IMAGE_FILTERS, AdminImage (+27 more)
+Cohesion: 0.14
+Nodes (28): DELETE, dynamic, moveFailure(), PATCH, ADMIN_IMAGE_FILTERS, AdminImage, AdminImageCategoryStat, AdminImageFilter (+20 more)
 
 ### Community 18 - "botDashboardProxy.ts"
 Cohesion: 0.10
-Nodes (31): dynamic, GET(), runtime, bounce(), DELETE, dynamic, GET, handle() (+23 more)
+Nodes (34): dynamic, GET(), runtime, bounce(), DELETE, dynamic, GET, handle() (+26 more)
 
 ### Community 19 - "domain/route.ts"
 Cohesion: 0.23
 Nodes (18): activate(), DELETE(), dynamic, execAsync, gate(), PATCH(), pointsHere(), POST() (+10 more)
 
-### Community 20 - "DomainsArea.tsx"
-Cohesion: 0.12
-Nodes (18): DnsSteps(), ActiveDomain(), DashboardDomainCard(), call(), remove(), say(), firstTierWith(), Message (+10 more)
+### Community 20 - "fivem/page.tsx"
+Cohesion: 0.13
+Nodes (25): AllAccessPage(), generateMetadata(), revalidate, subscription(), CataloguePage(), generateMetadata(), generateStaticParams(), isMarkedUnknown() (+17 more)
 
-### Community 21 - "LangProvider.tsx"
-Cohesion: 0.09
-Nodes (24): AppShell(), AppShellProps, NavDrawer(), navItemClass, ShellAccount, ShellCopy, ShellNavItem, SidebarFooter() (+16 more)
+### Community 21 - "authorizeGuild"
+Cohesion: 0.13
+Nodes (22): execFileAsync, POST(), checkDns(), execFileAsync, POST(), checkDns(), execFileAsync, POST() (+14 more)
 
-### Community 22 - "ticket-bot/OverviewArea.tsx"
-Cohesion: 0.09
-Nodes (32): Flash, AttentionItem, BotControl(), confirmStop(), runAction(), runUpdate(), Msg, botIsDown() (+24 more)
+### Community 22 - "useLang"
+Cohesion: 0.06
+Nodes (54): BotAddress(), BotControl(), Msg, botIsDown(), BotStatus, botStatusLabel(), botStatusTone(), KNOWN (+46 more)
 
 ### Community 23 - "botProvision.ts"
-Cohesion: 0.07
-Nodes (69): dynamic, execAsync, POST(), runtime, dynamic, GET(), POST(), runtime (+61 more)
+Cohesion: 0.13
+Nodes (35): POST(), dynamic, POST(), runtime, botDir(), allocateBotPort(), archiveName(), archivePath() (+27 more)
 
 ### Community 24 - "getRequestLang"
-Cohesion: 0.07
-Nodes (62): generateMetadata(), generateMetadata(), generateMetadata(), generateMetadata(), generateMetadata(), generateMetadata(), dynamic, generateMetadata() (+54 more)
+Cohesion: 0.08
+Nodes (44): generateMetadata(), generateMetadata(), generateMetadata(), generateMetadata(), generateMetadata(), generateMetadata(), dynamic, generateMetadata() (+36 more)
 
 ### Community 25 - "sponsorLink.ts"
-Cohesion: 0.18
-Nodes (20): GET(), decodeJson(), Env, GITHUB_LOGIN_RE, hmac(), newOAuthState(), readSponsorConfig(), readStateCookie() (+12 more)
+Cohesion: 0.17
+Nodes (20): GET(), decodeJson(), Env, GITHUB_LOGIN_RE, hmac(), newOAuthState(), readStateCookie(), safeEqual() (+12 more)
 
-### Community 26 - "useAdminCopy"
-Cohesion: 0.09
-Nodes (41): AdminClient(), LockedArea(), signOut(), AdminShell(), permissionList(), useAdminCopy(), ApiKeysArea(), AuditArea() (+33 more)
+### Community 26 - "admin/page.tsx"
+Cohesion: 0.16
+Nodes (16): dynamic, GET(), AdminPage(), dynamic, metadata, AdminAuthResult, AdminTeamRow, authorizeAdmin() (+8 more)
 
 ### Community 27 - "giveawaySectionMetadata"
 Cohesion: 0.13
 Nodes (13): dynamic, generateMetadata(), dynamic, generateMetadata(), giveawaySectionMetadata(), GiveawaySectionPage(), sectionCopy(), dynamic (+5 more)
 
-### Community 28 - "GiveawayActions.tsx"
-Cohesion: 0.08
-Nodes (54): DialogKind, GiveawayActions(), act(), extend(), remove(), saveTemplate(), changeGiveaway(), clearTebexSecret() (+46 more)
+### Community 28 - "categories/[id]/page.tsx"
+Cohesion: 0.16
+Nodes (15): dynamic, GET, dynamic, GET, generateStaticParams(), revalidate, CATEGORY_SEO, categoriesTranslations (+7 more)
 
 ### Community 29 - "package.json"
-Cohesion: 0.17
-Nodes (11): engines, node, license, name, overrides, eslint, js-yaml, postcss (+3 more)
+Cohesion: 0.29
+Nodes (6): engines, node, license, name, private, version
 
 ### Community 30 - "Footer.tsx"
-Cohesion: 0.17
-Nodes (9): Receipt, Scales, Footer(), footerColumns(), FooterLink, trustItems(), PaymentMarks(), EXPECTED (+1 more)
+Cohesion: 0.14
+Nodes (12): Receipt, Scales, Footer(), footerColumns(), FooterLink, trustItems(), PaymentMarks(), hasClosingBand() (+4 more)
 
-### Community 31 - "TicketBotShell.tsx"
-Cohesion: 0.12
-Nodes (15): ICONS, ShellServer, TicketBotShell(), dynamic, metadata, VerifyPage(), VerifyClient(), ShellNavGroup (+7 more)
+### Community 31 - "Tier"
+Cohesion: 0.15
+Nodes (15): GuildRow, GuildRow, GuildRow, GuildRow, ApiKeyRow, ShellServer, AccessState, API_KEY_FILTERS (+7 more)
 
 ### Community 32 - "NPM Scripts"
 Cohesion: 0.22
 Nodes (9): scripts, build, dev, lint, start, test, test:coverage, test:watch (+1 more)
 
-### Community 33 - "RowMenu"
-Cohesion: 0.67
-Nodes (3): RowMenu(), onBefore(), place()
-
-### Community 34 - "WithdrawalClient.tsx"
+### Community 33 - "imagePipeline.ts"
 Cohesion: 0.14
-Nodes (21): CancellationClient(), Done, Done, ReportClient(), WithdrawalPage(), Done, WithdrawalClient(), WarningCircle (+13 more)
+Nodes (16): ACCEPTED_INPUT_FORMATS, cdnRootPath(), copyVariants(), normaliseName(), PIPELINE_RULES, variantFiles(), Variants, writeVariants() (+8 more)
 
-### Community 35 - "ticketBotAreas.test.ts"
-Cohesion: 0.09
-Nodes (19): DomainsArea(), HostingArea(), HostingStatus, LiveLogs(), logLineClass(), DashboardGuild, botLogStreamUrl(), hostingStatusUrl() (+11 more)
+### Community 34 - "LangProvider.tsx"
+Cohesion: 0.12
+Nodes (24): CancellationClient(), Done, Done, ReportClient(), WithdrawalPage(), Done, WithdrawalClient(), FALLBACK (+16 more)
 
-### Community 36 - "writeAudit"
-Cohesion: 0.09
-Nodes (26): POST, DELETE, dynamic, POST, DELETE, dynamic, PUT, POST (+18 more)
+### Community 35 - "adminFixtures.ts"
+Cohesion: 0.12
+Nodes (18): ago(), auditRows, bans, coupon(), coupons, EMAILS, EUR, giftCards (+10 more)
+
+### Community 36 - "helpers.ts"
+Cohesion: 0.23
+Nodes (9): POST, DELETE, dynamic, ownerFlag(), PATCH, TEAM_MANAGE, DbMember, serveAdminTeam() (+1 more)
 
 ### Community 37 - "Privacy Policy (EN)"
 Cohesion: 0.22
@@ -393,7 +391,7 @@ Nodes (11): Datenschutzerklärung (DE), Ihre Rechte nach der DSGVO, Rechtsgrundl
 
 ### Community 38 - "[name]/page.tsx"
 Cohesion: 0.16
-Nodes (15): formatBytes(), ImageDetailPage(), Params, revalidate, CategoryPage(), findCategory(), Params, revalidate (+7 more)
+Nodes (14): formatBytes(), ImageDetailPage(), Params, revalidate, CategoryPage(), findCategory(), Params, revalidate (+6 more)
 
 ### Community 39 - "Hosted Bot Management Service"
 Cohesion: 0.25
@@ -415,9 +413,9 @@ Nodes (10): dynamic, generateMetadata(), dynamic, generateMetadata(), GiveawaySu
 Cohesion: 0.25
 Nodes (8): CFX.re Account Requirement, Anwendbares Recht (Bundesrepublik Deutschland), Lizenzbedingungen (Einzelserver-Lizenz), Nutzungsbedingungen (DE), FiveM Asset Escrow System, Governing Law (Federal Republic of Germany), Single-Server License Terms, Terms & Conditions (EN)
 
-### Community 44 - "i18n.ts"
-Cohesion: 0.07
-Nodes (45): AboutPage(), FreeScriptsPage(), serverCounts(), HomePage(), imageSrc(), Tool(), ToolsPage(), Bots (+37 more)
+### Community 44 - "tools/page.tsx"
+Cohesion: 0.18
+Nodes (18): imageSrc(), Tool(), ToolsPage(), FreeScripts(), Section(), TextLink(), imageSrc(), WebTools() (+10 more)
 
 ### Community 45 - "Giveaway Bot Marketing"
 Cohesion: 0.46
@@ -427,17 +425,17 @@ Nodes (8): MSK Giveaway Bot Marketing Banner, Dark Green Tech Banner Visual Styl
 Cohesion: 0.29
 Nodes (7): { execFile }, execFileAsync, main(), mysql, path, { promisify }, { rm, readdir, stat }
 
-### Community 47 - "Lang"
+### Community 47 - "i18n.ts"
 Cohesion: 0.11
-Nodes (26): cheapestScript(), scripts(), Check, PackageGalleryProps, PackagePrice(), PriceSource, Props, ProductBrowser() (+18 more)
+Nodes (27): Props, PaidTier, CreditCard, PackagePrice(), PriceSource, Props, ProductBrowser(), Props (+19 more)
 
 ### Community 48 - "bot-provision.js"
 Cohesion: 0.14
 Nodes (23): botDir, botReportsRunning(), clone(), configure(), connect(), { execFile }, execFileAsync, exists() (+15 more)
 
 ### Community 49 - "adminMask.ts"
-Cohesion: 0.27
-Nodes (13): AuditRow, dynamic, GET, maskedDetail(), EMAIL_KEYS, IP_KEYS, maskApiKey(), maskEmail() (+5 more)
+Cohesion: 0.22
+Nodes (16): AuditRow, dynamic, GET, maskedDetail(), dynamic, GET, EMAIL_KEYS, IP_KEYS (+8 more)
 
 ### Community 50 - "Subscription and SSL Terms"
 Cohesion: 0.33
@@ -488,8 +486,8 @@ Cohesion: 0.40
 Nodes (6): Giveaway Bot: Detaillierte Verarbeitung, Data Collected by the Giveaway Bot, Giveaway Data Retention (Deleted on Bot Removal), Giveaway Dashboard Session Cookies, Anonymous Public Statistics Page, Giveaway Web Dashboard (Discord OAuth)
 
 ### Community 62 - "TicketBotLanding.tsx"
-Cohesion: 0.10
-Nodes (29): BotCrossLink(), COMMAND_NAMES, GIVEAWAY_GITHUB_URL, GIVEAWAY_INVITE_URL, HUB_HREFS, ArrowRight, Translate, Fact (+21 more)
+Cohesion: 0.06
+Nodes (49): AboutPage(), BotCrossLink(), COMMAND_NAMES, GIVEAWAY_GITHUB_URL, GIVEAWAY_INVITE_URL, HUB_HREFS, Entry, ArrowRight (+41 more)
 
 ### Community 63 - "Core Framework Script"
 Cohesion: 0.60
@@ -504,8 +502,8 @@ Cohesion: 0.60
 Nodes (6): msk_garage Marketing Banner, ESX Framework Support, Full Garage Management, MSK Scripts Brand Identity (M logo, dark green), MSK.GARAGE (msk_garage), Vehicle System / Persistent Vehicle Storage
 
 ### Community 66 - "sponsors.test.ts"
-Cohesion: 0.17
-Nodes (11): dynamic, GET(), NO_STORE, bearerMatches(), LinkPayload, readSyncSecret(), signLinkToken(), listSponsorLinks() (+3 more)
+Cohesion: 0.15
+Nodes (14): dynamic, GET(), NO_STORE, SponsorVerifyPage(), bearerMatches(), LinkPayload, parseSponsorStatus(), readSponsorConfig() (+6 more)
 
 ### Community 67 - "Vehicle Admin Tool"
 Cohesion: 0.53
@@ -520,8 +518,8 @@ Cohesion: 0.33
 Nodes (4): dynamic, IncidentsResponse, SEVERITY, StatusResponse
 
 ### Community 70 - "publicImageApi.test.ts"
-Cohesion: 0.15
-Nodes (19): GET(), OPTIONS, revalidate, GET(), OPTIONS, revalidate, GET(), OPTIONS (+11 more)
+Cohesion: 0.17
+Nodes (15): GET(), OPTIONS, revalidate, GET(), OPTIONS, revalidate, OPTIONS, getImage() (+7 more)
 
 ### Community 71 - "Codeberg Mirror Workflow"
 Cohesion: 0.40
@@ -551,9 +549,9 @@ Nodes (14): Code of Conduct (Contributor Covenant), Contributing Guide, Pull Req
 Cohesion: 0.67
 Nodes (4): Dark Theme with MSK Green Accent Headline, MSK Shortener Hero Screenshot, Long URL Input Form Card, MSK URL Shortener (privacy-friendly, no signup)
 
-### Community 78 - "uploadSession.ts"
-Cohesion: 0.22
-Nodes (8): GET(), dynamic, Envelope, getSecret(), signUploadSession(), UPLOAD_SESSION_COOKIE, UPLOAD_STATE_COOKIE, UploadSession
+### Community 78 - "images/upload/route.ts"
+Cohesion: 0.14
+Nodes (16): GET(), dynamic, dynamic, GET(), POST(), MAX_UPLOAD_BYTES, recentUploadCount(), uploadCategories() (+8 more)
 
 ### Community 79 - "Code Coverage CI"
 Cohesion: 0.67
@@ -564,20 +562,24 @@ Cohesion: 0.70
 Nodes (4): db(), env_value(), run_as_app_user(), deploy.sh script
 
 ### Community 87 - "loadGuilds.ts"
-Cohesion: 0.07
-Nodes (34): dynamic, GET(), GET(), GET(), GuildRow, loadTicketBotGuilds, loadTicketBotServer(), dynamic (+26 more)
+Cohesion: 0.14
+Nodes (21): dynamic, GET, GET(), DashboardGuild, GuildRow, loadTicketBotGuilds, isRecheckState(), RECHECK_COOKIE (+13 more)
 
-### Community 88 - "lib/tebex.ts"
-Cohesion: 0.13
-Nodes (21): ShopSignIn(), SignInReturn(), canAddToBasket(), addGiftToBasket(), addToBasket(), applyCoupon(), createBasket(), getAllAuthUrls() (+13 more)
+### Community 88 - "cart.test.ts"
+Cohesion: 0.08
+Nodes (38): CartPage(), ShopSignIn(), CartDrawer(), CartLineList(), CartSummary(), CouponField(), ShoppingBag, SalePriceFetcher() (+30 more)
 
 ### Community 90 - "ticket-bot/stats/StatsClient.tsx"
-Cohesion: 0.27
-Nodes (12): StatsClient(), formatBytes(), StatsClient(), TIER_ITEMS, Breakdown(), BreakdownItem, Figure, FigureList() (+4 more)
+Cohesion: 0.29
+Nodes (11): StatsClient(), StatsClient(), TIER_ITEMS, Breakdown(), BreakdownItem, Figure, FigureList(), formatNum() (+3 more)
 
-### Community 91 - "proxy.ts"
-Cohesion: 0.17
-Nodes (15): LANG_COOKIE, BODY_LIMITS, BOT_DASHBOARD_HOST, Bucket, buckets, clientIp(), config, isRateLimited() (+7 more)
+### Community 91 - "bot-control/route.ts"
+Cohesion: 0.24
+Nodes (12): ALLOWED_ACTIONS, authHosted(), botDir(), execAsync, GET(), POST(), authHosted(), GET() (+4 more)
+
+### Community 98 - "nextConfig.test.ts"
+Cohesion: 0.40
+Nodes (3): nextConfig, nextConfig, require
 
 ### Community 101 - "contrast.test.ts"
 Cohesion: 0.14
@@ -587,41 +589,41 @@ Nodes (14): channels(), contrast(), CSS, dark, light, linear(), LINES_ONLY, lumi
 Cohesion: 0.50
 Nodes (4): ALLE, DARF_NEXT_LINK, dateien(), WURZELN
 
-### Community 103 - "adminRequests.ts"
-Cohesion: 0.08
-Nodes (34): addTeamMember(), AdminRequestError, createBan(), createCoupon(), createGiftCard(), decideUpload(), deleteCoupon(), deleteImage() (+26 more)
+### Community 103 - "fillCopy"
+Cohesion: 0.04
+Nodes (90): addTeamMember(), AdminRequestError, createBan(), createCoupon(), createGiftCard(), decideUpload(), deleteCoupon(), deleteImage() (+82 more)
 
 ### Community 104 - "Tebex Statistics Script"
 Cohesion: 0.43
 Nodes (6): aggregate(), DRY_RUN, fetchAllPayments(), log(), main(), mysql
 
-### Community 105 - "routes.test.ts"
-Cohesion: 0.21
-Nodes (12): chooseRootLang(), internalPath(), langFromAcceptLanguage(), LEGACY_ROUTES, legacyTarget(), resolveInternal(), resolveRequest(), ROUTES (+4 more)
+### Community 105 - "admin/coupons/route.ts"
+Cohesion: 0.27
+Nodes (11): dynamic, GET, countCouponStates(), CouponExpiry, CouponLike, couponState, isCouponActive(), isTrue() (+3 more)
 
 ### Community 106 - "LocaleLink.tsx"
-Cohesion: 0.17
-Nodes (13): AccountPage(), botSessions(), dynamic, CheckoutContent(), LoginPage(), keepAsIs(), LocaleLink(), Flag (+5 more)
+Cohesion: 0.11
+Nodes (20): AccountPage(), botSessions(), dynamic, CheckoutContent(), FormState, messageFor(), StatusBadge(), T (+12 more)
 
-### Community 107 - "categories/[id]/page.tsx"
-Cohesion: 0.09
-Nodes (29): CategoryPage(), revalidate, GET(), revalidate, botLandingEntries(), CATEGORY_SEO, CATEGORY_VARIANT, PRODUCT_COPY (+21 more)
+### Community 107 - "productView.ts"
+Cohesion: 0.11
+Nodes (36): CategoryPage(), cheapestScript(), scripts(), CaretRight, ProductPage(), Props, buyOptions(), ProductCopy (+28 more)
 
 ### Community 108 - "stripe/route.ts"
-Cohesion: 0.08
-Nodes (47): CustomerRow, POST(), POST(), applySubscription(), downgradeGuild(), GuildIdRow, GuildNameRow, handleTrialWillEnd() (+39 more)
+Cohesion: 0.11
+Nodes (38): applySubscription(), downgradeGuild(), GuildIdRow, GuildNameRow, handleTrialWillEnd(), POST(), resolveInvoiceSubscriptionId(), sendOrderConfirmation() (+30 more)
 
 ### Community 112 - "routeGuards.test.ts"
 Cohesion: 0.16
 Nodes (10): API_DIR, DB_MODULES, DB_ROUTES, GUARDS, key(), LIB_DIR, LIB_SOURCES, libImports() (+2 more)
 
 ### Community 113 - "index.tsx"
-Cohesion: 0.04
-Nodes (66): ICONS, AdminError(), Guild, Props, StepIndicator(), TIER_LABELS, dynamic, GiveawayResultPage() (+58 more)
+Cohesion: 0.03
+Nodes (85): ICONS, GiveawayDataContext, ICONS, Guild, dynamic, ICONS, TicketBotShell(), dynamic (+77 more)
 
 ### Community 114 - "adminAreas.test.ts"
-Cohesion: 0.06
-Nodes (48): GET, dynamic, GET, dynamic, GET, Section, dynamic, GET (+40 more)
+Cohesion: 0.09
+Nodes (31): dynamic, GET, STATUSES, dynamic, GET, dynamic, GET, dynamic (+23 more)
 
 ### Community 115 - "Operations"
 Cohesion: 0.22
@@ -635,17 +637,17 @@ Nodes (19): giveaway_results, msk_admin_audit, msk_admin_team, msk_cancellations
 Cohesion: 0.22
 Nodes (9): Configuration, Database, Design and styling, Development, Migrations, Products, Project Structure, Security (+1 more)
 
-### Community 118 - "GiveawayProvider.tsx"
-Cohesion: 0.06
-Nodes (44): embedColor(), inline(), MarkupNode, parseMarkup(), TOKEN, BUTTON_STYLE, DiscordText(), JoinButton() (+36 more)
+### Community 118 - "env/route.ts"
+Cohesion: 0.33
+Nodes (11): dynamic, GET(), runtime, botEnvPath(), parseEnv(), patchBotEnv(), quote(), readBotEnv() (+3 more)
 
 ### Community 119 - "jsonLd.ts"
 Cohesion: 0.07
-Nodes (44): generateMetadata(), GiveawayPage(), generateMetadata(), TicketBotComparePage(), generateMetadata(), TicketBotPage(), GiveawayLanding(), TicketBotCompare() (+36 more)
+Nodes (42): generateMetadata(), GiveawayPage(), generateMetadata(), TicketBotComparePage(), generateMetadata(), TicketBotPage(), SiteLayout(), GiveawayLanding() (+34 more)
 
-### Community 121 - "Button.tsx"
-Cohesion: 0.08
-Nodes (58): ADMIN_URL, AreaHeader(), AreaLoad(), ConfirmAction(), NoneText(), Pager(), ApiKeyCell(), ORIGIN_TONE (+50 more)
+### Community 121 - "ImagesArea.tsx"
+Cohesion: 0.04
+Nodes (136): LockedArea(), ADMIN_URL, ADMIN_GUIDE_URL, AreaHeader(), AreaLoad(), Catalog, CatalogItem, ChipOption (+128 more)
 
 ### Community 123 - "absoluteUrl"
 Cohesion: 0.31
@@ -656,48 +658,48 @@ Cohesion: 0.19
 Nodes (16): buildVariants(), CATEGORY_RULES, crypto, fs, main(), mysql, normaliseName(), parseArgs() (+8 more)
 
 ### Community 125 - "giveawaySession.ts"
-Cohesion: 0.15
-Nodes (16): POST(), BotGuild, dynamic, GiveawayVerifyPage(), metadata, Envelope, getSecret(), GIVEAWAY_SESSION_COOKIE (+8 more)
+Cohesion: 0.13
+Nodes (16): POST(), BotGuild, dynamic, GiveawayVerifyPage(), metadata, VerifyClient(), Envelope, getSecret() (+8 more)
 
 ### Community 126 - "Transcript Service Terms"
 Cohesion: 0.29
 Nodes (8): Public Giveaway Results Page, In-Memory IP Rate Limiting, Transcript Service API Key, Limitation of Liability, Public Transcript URLs (UUID, unlisted), No Guaranteed Uptime / SLA, MSK Ticket Bot Transcript Service, Transcript Content and Responsibility
 
-### Community 127 - "adminApi.ts"
-Cohesion: 0.06
-Nodes (46): dynamic, GET(), dynamic, GET, POST, TeamRow, AdminArea(), AdminPage() (+38 more)
+### Community 127 - "adminNavLocked.test.ts"
+Cohesion: 0.09
+Nodes (37): dynamic, GET, POST, TeamRow, AdminArea(), AdminClient(), signOut(), AdminShell() (+29 more)
 
 ### Community 128 - "[server]/sectionPage.tsx"
-Cohesion: 0.15
-Nodes (14): dynamic, generateMetadata(), dynamic, generateMetadata(), dynamic, generateMetadata(), sectionCopy(), ticketBotSectionMetadata() (+6 more)
+Cohesion: 0.08
+Nodes (27): PlansLink(), loadTicketBotServer(), dynamic, metadata, TicketBotDashboardEntry(), dynamic, generateMetadata(), dynamic (+19 more)
 
-### Community 129 - "NewsPopupArea.tsx"
-Cohesion: 0.16
-Nodes (18): saveNewsPopup(), ButtonDraft, buttonErrors(), fromButton(), fromDraft(), NewsPopupDraft, NewsPopupEditor(), save() (+10 more)
+### Community 129 - "newsPopup.ts"
+Cohesion: 0.23
+Nodes (12): dynamic, GET, PUT, isAllowedHref(), NEWS_POPUP_DEFAULT, NEWS_POPUP_LIMITS, NewsPopupButton, parseButton() (+4 more)
 
-### Community 130 - "ThemeProvider.tsx"
-Cohesion: 0.47
-Nodes (3): NextThemesProviderProps, Props, ThemeProvider()
+### Community 130 - "llms.ts"
+Cohesion: 0.30
+Nodes (9): GET(), revalidate, botLandingEntries(), entry(), LANG, page(), renderLlmsTxt(), section() (+1 more)
 
 ### Community 131 - "[guildId]/route.ts"
-Cohesion: 0.21
-Nodes (12): dynamic, ExistingRow, PATCH, VALID_TIERS, dynamic, GuildRow, ApiKeyRow, isKeyOrigin() (+4 more)
+Cohesion: 0.12
+Nodes (18): DetailRow, dynamic, ExistingRow, GET, HostingJobRow, PATCH, StorageRow, VALID_TIERS (+10 more)
 
 ### Community 132 - "images/page.tsx"
-Cohesion: 0.23
-Nodes (11): formatCount(), ImagesPage(), revalidate, escapeXml(), GET(), revalidate, cdnBase(), countPublished() (+3 more)
+Cohesion: 0.18
+Nodes (10): formatCount(), ImagesPage(), revalidate, ImageSquare, CategoryCard(), Card, CardProps, cdnBase() (+2 more)
 
-### Community 133 - "GiveawaysArea.tsx"
-Cohesion: 0.09
-Nodes (46): auditColumns(), EmbedCard(), renderNode(), DeletionInfo, extraOf(), GiveawayDetail(), GiveawayExtra, Moment() (+38 more)
+### Community 133 - "TranscriptsArea.tsx"
+Cohesion: 0.11
+Nodes (38): apiKeyColumns(), ApiKeyDetailsDialog(), auditColumns(), banColumns(), ImageFiguresView(), paymentColumns(), UploadCard(), EmbedCard() (+30 more)
 
 ### Community 134 - "sponsors.ts"
 Cohesion: 0.21
 Nodes (12): better(), currentSponsors(), evaluateSponsorships(), fetchSponsorships(), GraphQlPage, MIN_PRICE_USD, ONE_TIME_DAYS, parseDate() (+4 more)
 
 ### Community 135 - "reveal/route.ts"
-Cohesion: 0.14
-Nodes (18): dynamic, loadValue(), NO_STORE, POST, text(), parseRevealRequest(), REVEAL_FIELDS, REVEAL_KINDS (+10 more)
+Cohesion: 0.12
+Nodes (20): dynamic, loadValue(), NO_STORE, POST, text(), parseRevealRequest(), REVEAL_FIELDS, REVEAL_KINDS (+12 more)
 
 ### Community 136 - "Data Processing Agreement (AVV)"
 Cohesion: 0.17
@@ -707,49 +709,49 @@ Nodes (11): 10. Liability and final provisions, 1. Subject matter and duration, 
 Cohesion: 0.17
 Nodes (11): 10. Haftung und Schlussbestimmungen, 1. Gegenstand und Dauer, 2. Art und Zweck der Verarbeitung, Datenkategorien, Betroffene, 3. Weisungen, 4. Pflichten von MSK Scripts, 5. Pflichten des Auftraggebers, 6. Technische und organisatorische Maßnahmen (Art. 32 DSGVO), 7. Unterauftragsverarbeiter (+3 more)
 
-### Community 138 - "lang.ts"
-Cohesion: 0.22
-Nodes (11): generateMetadata(), RootLayout(), siteMetadata, viewport, UnknownPage(), isLang(), LANG_HEADER, langFromHeader() (+3 more)
+### Community 138 - "serverLang.ts"
+Cohesion: 0.07
+Nodes (38): authorized(), POST(), ResultRow, WinnerIn, generateMetadata(), RootLayout(), siteMetadata, viewport (+30 more)
 
-### Community 139 - "fillCopy"
-Cohesion: 0.09
-Nodes (44): updateImage(), updatePackage(), pageOf(), useFlash(), apiKeyColumns(), ApiKeysView(), auditSentence(), AuditView() (+36 more)
+### Community 139 - "api/images/route.ts"
+Cohesion: 0.25
+Nodes (9): GET(), revalidate, escapeXml(), GET(), revalidate, categoryExists(), DEFAULT_PER_PAGE, listImages() (+1 more)
 
-### Community 140 - "transcript/upload/route.ts"
-Cohesion: 0.20
-Nodes (18): AttachmentInput, checkRateLimit(), isValidGuild(), POST(), RateLimitRow, reencodeImage(), RequestBody, transcriptBasePath() (+10 more)
+### Community 140 - "query"
+Cohesion: 0.13
+Nodes (25): dynamic, POST(), runtime, AttachmentInput, checkRateLimit(), isValidGuild(), POST(), RateLimitRow (+17 more)
 
 ### Community 141 - "peds.js"
 Cohesion: 0.20
 Nodes (10): ALTER, dump, fs, GESCHLECHT_AUS_TYP, GRUPPE, [quelle, ziel], raus, ROLLE (+2 more)
 
 ### Community 142 - "imageSyncCheck.ts"
-Cohesion: 0.29
-Nodes (8): dynamic, GET, cdnRoot(), DERIVATIVES, listFiles(), runSyncCheck(), SyncCheckCategory, SyncCheckResult
+Cohesion: 0.32
+Nodes (7): GET, cdnRoot(), DERIVATIVES, listFiles(), runSyncCheck(), SyncCheckCategory, SyncCheckResult
 
-### Community 143 - "query"
-Cohesion: 0.09
-Nodes (36): dynamic, POST(), runtime, authorized(), POST(), ResultRow, WinnerIn, GuildRow (+28 more)
+### Community 143 - "db.ts"
+Cohesion: 0.11
+Nodes (26): dynamic, GET(), GET(), dynamic, extractApiKey(), GET(), GuildRow, UrlRow (+18 more)
 
-### Community 144 - "cn"
-Cohesion: 0.08
-Nodes (30): RevealValue(), GiveErrors, KindFilter, Payment, PaymentStatus(), Period, STATUS, VerifyClient() (+22 more)
+### Community 144 - "sendMail"
+Cohesion: 0.27
+Nodes (9): forLog(), getTransporter(), MailConfig, mailConfigFromEnv(), MailMessage, sendMail(), capture(), CR (+1 more)
 
 ### Community 145 - "image-pedshot-prepare.js"
 Cohesion: 0.36
 Nodes (8): fs, fuelleLoecher(), groesstenBereichBehalten(), main(), maskiere(), parseArgs(), path, sharp
 
 ### Community 146 - "images.ts"
-Cohesion: 0.28
-Nodes (7): ImageCard(), booleanTerms(), ImageListResult, ImageRecord, ImageRow, ListOptions, searchClause()
+Cohesion: 0.15
+Nodes (16): generateMetadata(), ImageCard(), booleanTerms(), IMAGE_DESCRIPTION_MAX, IMAGE_TITLE_MAX, ImageCategory, imageDescription(), ImageListResult (+8 more)
 
-### Community 147 - "LegalContent.tsx"
-Cohesion: 0.48
-Nodes (4): Props, EN, legalNotice, LegalNoticeKind
+### Community 147 - "pageSeo.ts"
+Cohesion: 0.16
+Nodes (20): DpaPage(), ImprintPage(), PrivacyPage(), TermsPage(), WithdrawalPage(), LegalContent(), Props, EN (+12 more)
 
 ### Community 148 - "tiers.ts"
-Cohesion: 0.15
-Nodes (23): OrderSummary(), Props, PaidTier, BotsOverview(), prefetch(), TicketBotLanding(), mb(), TicketBotTiers() (+15 more)
+Cohesion: 0.08
+Nodes (32): DomainsArea(), OrderSummary(), TranscriptItem, HomePage(), BotsOverview(), prefetch(), TicketBotLanding(), mb() (+24 more)
 
 ### Community 149 - "image-sync-check.js"
 Cohesion: 0.33
@@ -776,8 +778,8 @@ Cohesion: 0.33
 Nodes (5): dump, fs, path, [quelle, ziel], raus
 
 ### Community 155 - "data/route.ts"
-Cohesion: 0.14
-Nodes (21): ACTION_PATH, OWNER_ACTIONS, POST(), ALLOWED, GET(), GwListItem, HISTORY_DAYS, KIND_PATH (+13 more)
+Cohesion: 0.13
+Nodes (24): ACTION_PATH, OWNER_ACTIONS, POST(), ALLOWED, GET(), GwListItem, HISTORY_DAYS, KIND_PATH (+16 more)
 
 ### Community 156 - "image-label-import.js"
 Cohesion: 0.50
@@ -787,45 +789,45 @@ Nodes (4): fs, main(), mysql, toTagList()
 Cohesion: 0.40
 Nodes (4): Die Quellen, Label-Generatoren, Warum sie hier liegen, Was der Import garantiert
 
-### Community 158 - "url/route.ts"
-Cohesion: 0.40
-Nodes (5): dynamic, extractApiKey(), GET(), GuildRow, UrlRow
+### Community 158 - "ticket-bot/verify/VerifyClient.tsx"
+Cohesion: 0.22
+Nodes (6): Props, StepIndicator(), TIER_LABELS, Copy, translations, VerifySession
+
+### Community 159 - "overrides"
+Cohesion: 0.20
+Nodes (10): minimatch, minimatch, overrides, eslint, @eslint/config-array, js-yaml, postcss, sharp (+2 more)
 
 ### Community 162 - "loadSession.ts"
-Cohesion: 0.53
-Nodes (4): loadGiveawaySession, dynamic, GiveawayPanelLayout(), parseGiveawaySession()
+Cohesion: 0.60
+Nodes (3): loadGiveawaySession, dynamic, GiveawayPanelLayout()
+
+### Community 163 - "shopStats.ts"
+Cohesion: 0.25
+Nodes (3): Row, ShopStats, queryOne
 
 ### Community 164 - "giveaway/auth/callback/route.ts"
-Cohesion: 0.25
-Nodes (10): GET(), fetchGuildMemberRoles(), fetchUserGuilds(), RawGuild, UserGuilds, resolveManagerGuilds(), SettingsRow, signGiveawayVerify() (+2 more)
+Cohesion: 0.24
+Nodes (11): GET(), fetchGuildMemberRoles(), fetchUserGuilds(), RawGuild, UserGuilds, canManageGuild(), resolveManagerGuilds(), SettingsRow (+3 more)
 
 ### Community 165 - "ticketbotStats.ts"
-Cohesion: 0.18
-Nodes (12): dynamic, GET(), StatsPage(), AvgRow, CountRow, EMPTY_STATS, loadTicketbotStats(), MaxRow (+4 more)
+Cohesion: 0.24
+Nodes (9): dynamic, GET(), StatsPage(), CountRow, EMPTY_STATS, loadTicketbotStats(), Stats, TierRow (+1 more)
 
 ### Community 168 - "Pricing migration, 2026-09-19"
 Cohesion: 0.20
 Nodes (9): 1. Before anything else: find guilds that would lose hosting, 2. Stripe: six prices, created 2026-09-19, 3. The three old prices are still active, 4. Server: `.env.local`, 5. Deploy and check, Pricing migration, 2026-09-19, Status, What changed in the code (+1 more)
 
-### Community 169 - "giveawayStats.ts"
-Cohesion: 0.20
-Nodes (13): dynamic, GET(), GiveawayStatsPage(), getGiveawayPool(), giveawayQuery(), giveawayQueryOne(), CountRow, EMPTY_GIVEAWAY_STATS (+5 more)
+### Community 169 - "giveawayDb.ts"
+Cohesion: 0.14
+Nodes (15): dynamic, GET(), GiveawayStatsPage(), MAX_PREPARED_STATEMENTS, getGiveawayPool(), giveawayQuery(), giveawayQueryOne(), CountRow (+7 more)
 
-### Community 170 - "HostingSetup.tsx"
-Cohesion: 0.11
-Nodes (18): BotArchive, EnvValues, errorText(), FIELD_OF_ERROR, HostingJob, HostingSetup(), submit(), RunningCard() (+10 more)
-
-### Community 172 - "cart/page.tsx"
-Cohesion: 0.21
-Nodes (16): CartPage(), CartDrawer(), CartLineList(), CartSummary(), CouponField(), ShoppingBag, CartLine, cartLines() (+8 more)
-
-### Community 174 - "AddToCartButton"
-Cohesion: 0.33
-Nodes (3): AddToCartButton(), readStoredDiscordId(), withName()
+### Community 170 - "adminImageFiles.test.ts"
+Cohesion: 0.25
+Nodes (4): CATEGORIES, mQuery, mQueryOne, Row
 
 ### Community 176 - "discordPermissions.test.ts"
-Cohesion: 0.36
-Nodes (5): ADMINISTRATOR, canManageGuild(), MANAGE_GUILD, SEND_MESSAGES, VIEW_CHANNEL
+Cohesion: 0.38
+Nodes (4): ADMINISTRATOR, MANAGE_GUILD, SEND_MESSAGES, VIEW_CHANNEL
 
 ### Community 179 - "migrate-stats-ignored.js"
 Cohesion: 0.50
@@ -835,25 +837,17 @@ Nodes (4): APPLY, main(), mysql, parseKeys()
 Cohesion: 0.12
 Nodes (16): Access and permissions, Admin dashboard, API keys, Audit log, Bans, Coupons, Gift cards, Images (+8 more)
 
-### Community 181 - "(site)/layout.tsx"
-Cohesion: 0.20
-Nodes (9): SiteLayout(), SalePriceFetcher(), NewsPopup(), organizationJsonLd(), SaleData, isBotPath(), loadNewsPopup(), SalePricesStore (+1 more)
-
-### Community 184 - "robots.ts"
-Cohesion: 0.50
-Nodes (4): BLOCKED, robots(), LANGS, isExemptPath()
-
 ### Community 185 - "GallerySearch"
 Cohesion: 0.83
 Nodes (4): GallerySearch(), clear(), navigate(), onChange()
 
-### Community 186 - "adminNavLocked.test.ts"
-Cohesion: 0.08
-Nodes (38): dynamic, GET, dynamic, GET, dynamic, GET, dynamic, GET (+30 more)
+### Community 186 - "adminApi.ts"
+Cohesion: 0.09
+Nodes (36): dynamic, GET, POST, DELETE, dynamic, DELETE, dynamic, PUT (+28 more)
 
-### Community 189 - "giveawayModel.ts"
-Cohesion: 0.06
-Nodes (72): BonusEditor(), ChannelSelect(), DrawModeField(), DurationField(), FieldGroup(), MultiPicker(), NumberWithUnit(), PickItem (+64 more)
+### Community 189 - "cn"
+Cohesion: 0.04
+Nodes (124): embedColor(), inline(), MarkupNode, parseMarkup(), TOKEN, BUTTON_STYLE, DiscordText(), JoinButton() (+116 more)
 
 ### Community 192 - "Features"
 Cohesion: 0.67
@@ -864,24 +858,24 @@ Cohesion: 0.67
 Nodes (3): Datenbank-Migrationen, Regeln, Verhältnis zu `database/schema.sql`
 
 ## Knowledge Gaps
-- **875 isolated node(s):** `dynamic`, `Done`, `dynamic`, `ResultRow`, `Winner` (+870 more)
+- **892 isolated node(s):** `dynamic`, `Done`, `dynamic`, `ResultRow`, `Winner` (+887 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **26 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **25 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `query()` connect `query` to `legalForms.ts`, `getClientIp`, `[guildId]/route.ts`, `reveal/route.ts`, `transcript/upload/route.ts`, `imageUploads.ts`, `imageSyncCheck.ts`, `adminImages.ts`, `images.ts`, `domain/route.ts`, `botProvision.ts`, `data/route.ts`, `writeAudit`, `ticketbotStats.ts`, `adminMask.ts`, `adminNavLocked.test.ts`, `sponsors.test.ts`, `publicImageApi.test.ts`, `loadGuilds.ts`, `stripe/route.ts`, `adminAreas.test.ts`, `absoluteUrl`, `adminApi.ts`?**
-  _High betweenness centrality (0.060) - this node is a cross-community bridge._
-- **Why does `Lang` connect `Lang` to `[server]/sectionPage.tsx`, `productView.ts`, `ImagesArea.tsx`, `GiveawaysArea.tsx`, `ResourcesClient.tsx`, `routes.ts`, `useLang`, `lang.ts`, `cn`, `TemplatesArea.tsx`, `images.ts`, `LegalContent.tsx`, `DomainsArea.tsx`, `tiers.ts`, `ticket-bot/OverviewArea.tsx`, `LangProvider.tsx`, `getRequestLang`, `useAdminCopy`, `Footer.tsx`, `loadSession.ts`, `ticketBotAreas.test.ts`, `WithdrawalClient.tsx`, `[name]/page.tsx`, `i18n.ts`, `cart/page.tsx`, `TicketBotLanding.tsx`, `loadGuilds.ts`, `lib/tebex.ts`, `ticket-bot/stats/StatsClient.tsx`, `LocaleLink.tsx`, `categories/[id]/page.tsx`, `index.tsx`, `GiveawayProvider.tsx`, `jsonLd.ts`, `Button.tsx`, `adminApi.ts`?**
-  _High betweenness centrality (0.045) - this node is a cross-community bridge._
-- **Why does `queryOne()` connect `query` to `getClientIp`, `[guildId]/route.ts`, `reveal/route.ts`, `transcript/upload/route.ts`, `imageUploads.ts`, `adminImages.ts`, `images.ts`, `domain/route.ts`, `botProvision.ts`, `url/route.ts`, `writeAudit`, `ticketbotStats.ts`, `i18n.ts`, `adminNavLocked.test.ts`, `publicImageApi.test.ts`, `stripe/route.ts`, `index.tsx`, `adminAreas.test.ts`, `adminApi.ts`?**
-  _High betweenness centrality (0.024) - this node is a cross-community bridge._
+- **Why does `query()` connect `query` to `legalForms.ts`, `newsPopup.ts`, `[guildId]/route.ts`, `dashboard-host/route.ts`, `reveal/route.ts`, `serverLang.ts`, `imageUploads.ts`, `imageSyncCheck.ts`, `db.ts`, `adminImages.ts`, `images.ts`, `domain/route.ts`, `authorizeGuild`, `botProvision.ts`, `admin/page.tsx`, `data/route.ts`, `imagePipeline.ts`, `helpers.ts`, `ticketbotStats.ts`, `adminImageFiles.test.ts`, `adminMask.ts`, `adminApi.ts`, `sponsors.test.ts`, `publicImageApi.test.ts`, `loadGuilds.ts`, `stripe/route.ts`, `adminAreas.test.ts`, `absoluteUrl`, `adminNavLocked.test.ts`?**
+  _High betweenness centrality (0.048) - this node is a cross-community bridge._
+- **Why does `Lang` connect `i18n.ts` to `[server]/sectionPage.tsx`, `products.ts`, `TranscriptsArea.tsx`, `ResourcesClient.tsx`, `routes.ts`, `Header.tsx`, `serverLang.ts`, `TemplatesArea.tsx`, `images.ts`, `pageSeo.ts`, `tiers.ts`, `useLang`, `categories/[id]/page.tsx`, `Footer.tsx`, `loadSession.ts`, `LangProvider.tsx`, `[name]/page.tsx`, `tools/page.tsx`, `cn`, `TicketBotLanding.tsx`, `loadGuilds.ts`, `cart.test.ts`, `ticket-bot/stats/StatsClient.tsx`, `fillCopy`, `LocaleLink.tsx`, `productView.ts`, `index.tsx`, `jsonLd.ts`, `ImagesArea.tsx`?**
+  _High betweenness centrality (0.035) - this node is a cross-community bridge._
+- **Why does `publicPath()` connect `getRequestLang` to `[server]/sectionPage.tsx`, `getClientIp`, `llms.ts`, `routes.ts`, `serverLang.ts`, `TemplatesArea.tsx`, `botDashboardProxy.ts`, `fivem/page.tsx`, `authorizeGuild`, `tiers.ts`, `sponsorLink.ts`, `admin/page.tsx`, `giveawaySectionMetadata`, `data/route.ts`, `categories/[id]/page.tsx`, `loadSession.ts`, `LangProvider.tsx`, `giveaway/auth/callback/route.ts`, `[name]/page.tsx`, `tools/page.tsx`, `TicketBotLanding.tsx`, `images/upload/route.ts`, `loadGuilds.ts`, `productView.ts`, `stripe/route.ts`, `jsonLd.ts`, `absoluteUrl`?**
+  _High betweenness centrality (0.033) - this node is a cross-community bridge._
 - **What connects `dynamic`, `Done`, `dynamic` to the rest of the system?**
-  _875 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _892 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `legalForms.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.0907103825136612 - nodes in this community are weakly interconnected._
-- **Should `productView.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.06394027913015254 - nodes in this community are weakly interconnected._
-- **Should `getClientIp` be split into smaller, more focused modules?**
-  _Cohesion score 0.08593396653098145 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.10437710437710437 - nodes in this community are weakly interconnected._
+- **Should `products.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.08140610545790934 - nodes in this community are weakly interconnected._
+- **Should `devDependencies` be split into smaller, more focused modules?**
+  _Cohesion score 0.07407407407407407 - nodes in this community are weakly interconnected._

@@ -7,14 +7,12 @@ import { LocaleLink as Link } from '@/components/i18n/LocaleLink'
 import { List, X } from '@/components/icons'
 import { LanguageDropdown } from '@/components/i18n/LanguageDropdown'
 import { useLang } from '@/components/i18n/LangProvider'
-import { AccountMenu, type AccountState } from '@/components/layout/AccountMenu'
+import { AccountMenu } from '@/components/layout/AccountMenu'
 import { MainNav } from '@/components/layout/MainNav'
 import { MOBILE_MENU_ID, MobileMenu } from '@/components/layout/MobileMenu'
 import { useDismiss } from '@/components/layout/useDismiss'
 import { layoutTranslations } from '@/lib/i18n'
 import { useCart } from '@/lib/useCart'
-import { useHydrated } from '@/lib/useHydrated'
-import { useCartStore } from '@/store/cart'
 
 /**
  * Finishes a sign-in that comes back from Tebex (`?success=true`) or from the
@@ -80,24 +78,16 @@ const actionClass =
  * catalogue is far below the 20 products where one pays off (E5).
  *
  * No cart since 05.11.2026: the FiveM scripts are free on GitHub and nothing
- * is sold through Tebex any more. The shop sign-in in the account menu stays
- * until the Tebex code is removed.
+ * is sold through Tebex any more. No shop sign-in in the account menu since
+ * 09.12.2026, for the same reason.
  */
 export function Header() {
   const { lang } = useLang()
   const t = layoutTranslations[lang]
   const pathname = usePathname()
-  const { loginAndAdd } = useCart()
-  const { username, clearBasket } = useCartStore()
   const [menuOpen, setMenuOpen] = useState(false)
-  const [signingIn, setSigningIn] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
-
-  // The stores hydrate from localStorage after mount. Until then server and
-  // client render the defaults, or the markup would differ and React would
-  // drop the event handlers of the whole subtree.
-  const hydrated = useHydrated()
 
   // Menus close on every route change. Adjusted during render rather than in
   // an effect, so the open menu is never painted on the new page.
@@ -111,16 +101,6 @@ export function Header() {
     setMenuOpen(false)
     if (reason === 'escape') menuButtonRef.current?.focus()
   })
-
-  const account: AccountState = {
-    username: hydrated ? username : null,
-    signingIn,
-    signIn: async () => {
-      setSigningIn(true)
-      try { await loginAndAdd() } finally { setSigningIn(false) }
-    },
-    signOut: () => clearBasket(),
-  }
 
   return (
     <header
@@ -139,7 +119,7 @@ export function Header() {
         <div className="ml-auto flex items-center gap-[clamp(0.25rem,0.9vw,1.25rem)]">
           <LanguageDropdown className="hidden sm:block" />
 
-          <AccountMenu account={account} className="hidden md:block" />
+          <AccountMenu className="hidden md:block" />
 
           <button
             ref={menuButtonRef}
@@ -157,7 +137,6 @@ export function Header() {
 
       <MobileMenu
         open={menuOpen}
-        account={account}
         onNavigate={() => setMenuOpen(false)}
         className="xl:hidden"
       />

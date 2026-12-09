@@ -105,6 +105,20 @@ describe('maskPersonalData', () => {
     maskPersonalData(raw)
     expect(raw.email).toBe(EMAIL)
   })
+
+  // mysql2 hands DATETIME columns over as Date objects. Walked like a plain
+  // object, a Date has no own entries and came out as {}, which the uploads
+  // queue then tried to render as text and crashed the admin.
+  it('keeps dates as they are', () => {
+    const createdAt = new Date('2026-12-01T10:00:00Z')
+    const masked = maskPersonalData({ createdAt, reviewedAt: null, rows: [{ at: createdAt }] })
+    expect(masked.createdAt).toBeInstanceOf(Date)
+    expect(masked.createdAt.toISOString()).toBe('2026-12-01T10:00:00.000Z')
+    expect(masked.reviewedAt).toBeNull()
+    expect(JSON.parse(JSON.stringify(masked))).toEqual({
+      createdAt: '2026-12-01T10:00:00.000Z', reviewedAt: null, rows: [{ at: '2026-12-01T10:00:00.000Z' }],
+    })
+  })
 })
 
 describe('maskApiKey', () => {

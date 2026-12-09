@@ -124,6 +124,23 @@ domain. A tier change is a manual override: Stripe billing and the daily cleanup
 still apply and can reset it. Exclusion from the public statistics and the origin are ours alone
 (`lib/keyClassification.ts`).
 
+Under the tier the table says how a key is paid for: free, trial, paying, payment overdue, or a
+paid tier with no subscription behind it (giveaway, sponsoring or a manual change). The rule is in
+`lib/apiKeyInsights.ts`. The transcripts column counts the transcripts stored right now. They
+expire with the tier's retention, so "none stored" on a Basic key only means nothing in the last
+30 days. A badge on the server shows lost Discord rights with the end of the grace period
+(`lib/guildAccess.ts`). Filters above the table pick out each of these groups.
+
+Details opens one key: owner (Discord user ID), the data processing agreement, Discord rights,
+storage used, and for a hosted bot its dashboard address, port and last provisioning run with
+the log the customer sees. Stripe IDs are left out of both the list and the details.
+
+When you set a paid tier you can also choose how long it lasts: permanently (the default) or 1, 3,
+6, 12 or 24 months from saving. That only sets `expires_at`. The daily cleanup already puts a key
+without a subscription back to Basic once that date has passed. A key that already has an end
+date keeps it unless you pick another. A key with a Stripe subscription has no duration field,
+because Stripe owns its end date.
+
 <a id="images"></a>
 
 ## Images

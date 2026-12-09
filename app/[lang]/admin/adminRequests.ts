@@ -1,5 +1,6 @@
 import type { AdminPermission } from '@/lib/adminPerms'
 import type { RevealField, RevealKind } from '@/lib/adminReveal'
+import type { TierDuration } from '@/lib/apiKeyInsights'
 import type { KeyOrigin } from '@/lib/keyClassification'
 import type { NewsPopupSettings } from '@/lib/newsPopup'
 import type { Tier } from '@/lib/tiers'
@@ -121,9 +122,15 @@ export function createBan(input: { user: string; reason: string; ip: string }, f
 // ─── Ticket bot ──────────────────────────────────────────────────────────────
 
 /** All three go over the wire; the route writes and audits only what differs. */
-export function updateApiKey(guildId: string, input: { tier: Tier; statsExcluded: boolean; keyOrigin: KeyOrigin }, fallback: string) {
+/** `duration` is left out unless the dialog changed it, so an existing end date survives a save. */
+export function updateApiKey(
+  guildId: string,
+  input: { tier: Tier; statsExcluded: boolean; keyOrigin: KeyOrigin; duration?: TierDuration },
+  fallback: string,
+) {
   return send<{ warning?: string }>(`/api/admin/api-keys/${id(guildId)}`, 'PATCH', {
     tier: input.tier, statsExcluded: input.statsExcluded, keyOrigin: input.keyOrigin,
+    ...(input.duration !== undefined ? { duration: input.duration } : {}),
   }, fallback)
 }
 

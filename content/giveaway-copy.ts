@@ -24,6 +24,8 @@ export interface GiveawayCopy {
   heroCtaInvite:  string
   heroCtaDocs:    string
   heroCtaDiscord: string
+  heroProof:      string
+  heroProofCta:   string
 
   stepsEyebrow: string
   stepsHeading: string
@@ -89,6 +91,8 @@ const en: GiveawayCopy = {
   heroCtaInvite:  'Invite the bot',
   heroCtaDocs:    'Documentation',
   heroCtaDiscord: 'Join Discord',
+  heroProof:      'Servers, giveaways and entries, counted live:',
+  heroProofCta:   'see the stats',
 
   stepsEyebrow: 'Get started',
   stepsHeading: 'Your first giveaway in three steps',
@@ -211,6 +215,8 @@ const de: GiveawayCopy = {
   heroCtaInvite:  'Bot einladen',
   heroCtaDocs:    'Dokumentation',
   heroCtaDiscord: 'Discord beitreten',
+  heroProof:      'Server, Giveaways und Teilnahmen, live gezählt:',
+  heroProofCta:   'zur Statistik',
 
   stepsEyebrow: 'Loslegen',
   stepsHeading: 'Dein erstes Gewinnspiel in drei Schritten',

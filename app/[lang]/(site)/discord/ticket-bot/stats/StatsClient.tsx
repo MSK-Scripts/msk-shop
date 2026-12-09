@@ -10,14 +10,6 @@ import type { Stats } from '@/lib/ticketbotStats'
 // Komponente war schon einmal die Stelle, an der ein neues Feld fehlte.
 export type { Stats } from '@/lib/ticketbotStats'
 
-function formatBytes(bytes: number): string {
-  if (bytes === 0) return '0 B'
-  if (bytes < 1024)      return `${bytes} B`
-  if (bytes < 1024 ** 2) return `${(bytes / 1024).toFixed(1)} KB`
-  if (bytes < 1024 ** 3) return `${(bytes / 1024 ** 2).toFixed(2)} MB`
-  return `${(bytes / 1024 ** 3).toFixed(2)} GB`
-}
-
 /** The tiers in the order of the price table, with the chart colours of the tier. */
 const TIER_ITEMS: BreakdownItem[] = [
   { key: 'basic',        label: 'Basic',    bg: 'bg-[var(--color-muted-foreground)]', text: 'text-[var(--color-muted-foreground)]' },
@@ -38,22 +30,22 @@ export default function StatsClient({ stats }: { stats: Stats }) {
   const giveawayKeys  = stats.giveawayKeys
   const sponsoredKeys = stats.sponsoredKeys
 
+  // Three groups, read in order: what the bot produces (transcripts and their
+  // attachments), who runs it (servers and the features they use), and how the
+  // paid keys came about. The last group leads into the two tier breakdowns
+  // below, which split exactly those keys.
   const cards = [
     { label: t.card_transcripts,       value: formatNum(stats.transcripts, lang),                 sub: t.card_transcripts_sub },
     { label: t.card_transcripts_30d,   value: formatNum(stats.transcripts30d, lang),              sub: t.card_transcripts_30d_sub },
+    { label: t.card_attachments,       value: formatNum(stats.attachments, lang),                 sub: t.card_attachments_sub },
+    { label: t.card_with_attachments,  value: formatNum(stats.transcriptsWithAttachments, lang),  sub: t.card_with_attachments_sub },
     { label: t.card_api_keys,          value: formatNum(stats.apiKeys, lang),                     sub: t.card_api_keys_sub },
     { label: t.card_new_guilds,        value: formatNum(stats.newGuilds30d, lang),                sub: t.card_new_guilds_sub },
     { label: t.card_custom_domains,    value: formatNum(stats.customDomains, lang),               sub: t.card_custom_domains_sub },
     { label: t.card_hosted_bots,       value: formatNum(stats.hostedBots, lang),                  sub: t.card_hosted_bots_sub },
-    { label: t.card_attachments,       value: formatNum(stats.attachments, lang),                 sub: t.card_attachments_sub },
-    { label: t.card_with_attachments,  value: formatNum(stats.transcriptsWithAttachments, lang),  sub: t.card_with_attachments_sub },
-    { label: t.card_total_storage,     value: formatBytes(stats.totalStorageBytes),               sub: t.card_total_storage_sub },
-    { label: t.card_avg_transcript,    value: formatBytes(stats.avgTranscriptBytes),              sub: t.card_avg_transcript_sub },
-    { label: t.card_avg_attachment,    value: formatBytes(stats.avgAttachmentBytes),              sub: t.card_avg_attachment_sub },
-    { label: t.card_max_transcript,    value: formatBytes(stats.maxTranscriptBytes),              sub: t.card_max_transcript_sub },
     { label: t.card_subscriptions,     value: formatNum(stats.subscriptions, lang),               sub: t.card_subscriptions_sub },
     { label: t.card_giveaway_keys,     value: formatNum(giveawayKeys, lang),                      sub: t.card_giveaway_keys_sub },
-    { label: t.card_sponsored_keys, value: formatNum(sponsoredKeys, lang),                     sub: t.card_sponsored_keys_sub },
+    { label: t.card_sponsored_keys,    value: formatNum(sponsoredKeys, lang),                     sub: t.card_sponsored_keys_sub },
   ]
 
   const home = homeTranslations[lang]

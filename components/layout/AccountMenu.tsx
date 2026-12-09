@@ -2,31 +2,22 @@
 
 import { useCallback, useId, useRef, useState } from 'react'
 import { LocaleLink as Link } from '@/components/i18n/LocaleLink'
-import { CaretDown, CircleNotch, SignIn, SignOut, User } from '@/components/icons'
-import { Button } from '@/components/ui/Button'
+import { CaretDown, User } from '@/components/icons'
 import { ThemeSwitch } from '@/components/theme/ThemeSwitch'
 import { useLang } from '@/components/i18n/LangProvider'
 import { useDismiss } from '@/components/layout/useDismiss'
 import { layoutTranslations } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
-export interface AccountState {
-  /** CFX.re name of the shop login, null when signed out. */
-  username: string | null
-  signingIn: boolean
-  signIn: () => void
-  signOut: () => void
-}
-
 /**
  * What the account entry holds, shared by the panel in the header bar and the
- * mobile menu (plan 5.3): the shop login (CFX.re, through Tebex), the bot
- * dashboards with their own Discord login, and the appearance switch.
+ * mobile menu (plan 5.3): the bot dashboards with their own Discord login, and
+ * the appearance switch.
  *
- * The two logins are listed apart on purpose. They are separate sessions,
- * and one entry that said "signed in" for both would be wrong half the time.
+ * The shop login (CFX.re, through Tebex) was removed on 09.12.2026: nothing is
+ * sold through Tebex since 05.11.2026, so the sign-in led nowhere.
  */
-export function AccountSections({ account, onNavigate }: { account: AccountState; onNavigate?: () => void }) {
+export function AccountSections({ onNavigate }: { onNavigate?: () => void }) {
   const { lang } = useLang()
   const t = layoutTranslations[lang]
   // The sections render twice (header panel and mobile menu), so their
@@ -35,26 +26,6 @@ export function AccountSections({ account, onNavigate }: { account: AccountState
 
   return (
     <div className="grid gap-5">
-      <div role="group" aria-labelledby={`${id}-shop`} className="grid gap-2">
-        <p id={`${id}-shop`} className="kicker">{t.account_shop}</p>
-        {account.username ? (
-          <>
-            <p className="text-small text-[var(--color-muted-foreground)]">
-              {t.account_signed_in.replace('{name}', account.username)}
-            </p>
-            <Button variant="outline" onClick={account.signOut} className="justify-start">
-              <SignOut className="h-4 w-4" />
-              {t.action_logout}
-            </Button>
-          </>
-        ) : (
-          <Button onClick={account.signIn} disabled={account.signingIn} className="justify-start">
-            {account.signingIn ? <CircleNotch className="h-4 w-4 animate-spin" /> : <SignIn className="h-4 w-4" />}
-            {t.action_login}
-          </Button>
-        )}
-      </div>
-
       <div role="group" aria-labelledby={`${id}-bots`} className="grid gap-1">
         <p id={`${id}-bots`} className="kicker">{t.nav_discord}</p>
         <p className="text-small text-[var(--color-muted-foreground)]">{t.account_bots_hint}</p>
@@ -88,8 +59,8 @@ export function AccountSections({ account, onNavigate }: { account: AccountState
   )
 }
 
-/** The account entry in the header bar: "Sign in" or the CFX.re name, with the panel below. */
-export function AccountMenu({ account, className }: { account: AccountState; className?: string }) {
+/** The account entry in the header bar, with the panel below. */
+export function AccountMenu({ className }: { className?: string }) {
   const { lang } = useLang()
   const t = layoutTranslations[lang]
   const [open, setOpen] = useState(false)
@@ -113,14 +84,7 @@ export function AccountMenu({ account, className }: { account: AccountState; cla
         className="inline-flex min-h-11 max-w-[14rem] items-center gap-1.5 rounded-md px-2 font-medium text-[var(--color-foreground)] transition-colors duration-150 hover:text-[var(--color-primary)]"
       >
         <User className="h-5 w-5 shrink-0" />
-        {account.username ? (
-          <>
-            <span className="sr-only">{t.account_label}: </span>
-            <span className="truncate">{account.username}</span>
-          </>
-        ) : (
-          <span>{t.action_login}</span>
-        )}
+        <span>{t.account_label}</span>
         <CaretDown className={cn('h-3.5 w-3.5 shrink-0 transition-transform duration-150', open && 'rotate-180')} />
       </button>
 
@@ -129,7 +93,7 @@ export function AccountMenu({ account, className }: { account: AccountState; cla
         hidden={!open}
         className="absolute right-0 top-full z-[60] mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] p-4 shadow-[var(--shadow-card-hover)]"
       >
-        <AccountSections account={account} onNavigate={() => setOpen(false)} />
+        <AccountSections onNavigate={() => setOpen(false)} />
       </div>
     </div>
   )

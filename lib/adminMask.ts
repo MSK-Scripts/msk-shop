@@ -107,6 +107,9 @@ function maskValue(value: unknown, key: string | null): unknown {
     return maskPersonalText(value)
   }
   if (Array.isArray(value)) return value.map(item => maskValue(item, key))
+  // mysql2 returns DATETIME columns as Date objects. A Date has no own
+  // entries, so walking it like the objects below turned it into {}.
+  if (value instanceof Date) return value
   if (value && typeof value === 'object') {
     return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, maskValue(v, k)]))
   }

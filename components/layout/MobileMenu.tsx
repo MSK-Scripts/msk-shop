@@ -3,7 +3,7 @@
 import { LocaleLink as Link } from '@/components/i18n/LocaleLink'
 import { LanguageLinks } from '@/components/i18n/LanguageDropdown'
 import { useLang } from '@/components/i18n/LangProvider'
-import { AccountSections, type AccountState } from '@/components/layout/AccountMenu'
+import { AccountSections } from '@/components/layout/AccountMenu'
 import { PanelLink } from '@/components/layout/MainNav'
 import { aboutLink, isWithin, prefetchFor, productLines } from '@/components/layout/navigation'
 import { layoutTranslations } from '@/lib/i18n'
@@ -20,10 +20,9 @@ export const MOBILE_MENU_ID = 'mobile-menu'
  * panel scrolls on its own, and the button that opened it closes it again.
  */
 export function MobileMenu({
-  open, account, onNavigate, className,
+  open, onNavigate, className,
 }: {
   open: boolean
-  account: AccountState
   onNavigate: () => void
   className?: string
 }) {
@@ -78,7 +77,7 @@ export function MobileMenu({
         </nav>
 
         <div className="grid content-start gap-6 border-t border-[var(--color-border)] pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-          <AccountSections account={account} onNavigate={onNavigate} />
+          <AccountSections onNavigate={onNavigate} />
           <div className="grid gap-2">
             <p className="kicker">{t.action_language}</p>
             <LanguageLinks className="grid" />

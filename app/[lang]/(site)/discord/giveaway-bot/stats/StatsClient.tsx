@@ -53,13 +53,15 @@ export default function StatsClient({
   const langTotal = langItems.reduce((s, i) => s + (stats.langs[i.key] ?? 0), 0)
 
   // In the order a giveaway goes through them. Scheduled ones have their own
-  // entry: they are neither running nor over.
+  // entry: they are neither running nor over. Ended has no bar segment: at
+  // around nine in ten giveaways it filled the bar and left the other four as
+  // slivers. It sits last, so the first row of tiles holds the four the bar shows.
   const statusItems: BreakdownItem[] = [
-    { key: 'SCHEDULED', label: t.status_scheduled, bg: 'bg-[var(--color-info)]',             text: 'text-[var(--color-info)]' },
-    { key: 'ACTIVE',   label: t.status_active,    bg: 'bg-[var(--color-primary)]',          text: 'text-[var(--color-primary)]' },
-    { key: 'PAUSED',    label: t.status_paused,    bg: 'bg-[var(--color-warning)]',          text: 'text-[var(--color-warning)]' },
-    { key: 'ENDED',     label: t.status_ended,     bg: 'bg-[var(--color-muted-foreground)]', text: 'text-[var(--color-muted-foreground)]' },
-    { key: 'CANCELLED', label: t.status_cancelled, bg: 'bg-[var(--color-danger)]',           text: 'text-[var(--color-danger)]' },
+    { key: 'SCHEDULED', label: t.status_scheduled, bg: 'bg-[var(--color-info)]',    text: 'text-[var(--color-info)]' },
+    { key: 'ACTIVE',    label: t.status_active,    bg: 'bg-[var(--color-primary)]', text: 'text-[var(--color-primary)]' },
+    { key: 'PAUSED',    label: t.status_paused,    bg: 'bg-[var(--color-warning)]', text: 'text-[var(--color-warning)]' },
+    { key: 'CANCELLED', label: t.status_cancelled, bg: 'bg-[var(--color-danger)]',  text: 'text-[var(--color-danger)]' },
+    { key: 'ENDED',     label: t.status_ended,                                      text: 'text-[var(--color-muted-foreground)]' },
   ]
   const statusTotal = statusItems.reduce((s, i) => s + (stats.status[i.key] ?? 0), 0)
 
