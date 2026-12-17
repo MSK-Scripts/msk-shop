@@ -18,12 +18,12 @@ import { errorText, useBusy } from './useGiveawayAction'
 
 /** Names of the bot's languages, each in itself. */
 const LANGUAGE_NAMES: Record<string, string> = {
-  en: 'English', de: 'Deutsch', fr: 'Français', es: 'Español', hu: 'Magyar', pl: 'Polski', pt: 'Português',
+  en: 'English', de: 'Deutsch', fr: 'Français', es: 'Español', hu: 'Magyar', pl: 'Polski', pt: 'Português', ja: '日本語',
 }
 
 /** The label of the entry button per bot language (`giveaway.button` in its locales). */
 const BUTTON_LABELS: Record<string, string> = {
-  en: 'Join Giveaway', de: 'Teilnehmen', fr: 'Participer', es: 'Participar', hu: 'Csatlakozom', pl: 'Weź udział', pt: 'Participar',
+  en: 'Join Giveaway', de: 'Teilnehmen', fr: 'Participer', es: 'Participar', hu: 'Csatlakozom', pl: 'Weź udział', pt: 'Participar', ja: '参加する',
 }
 
 /** Discord's own button colours, for the preview only. */

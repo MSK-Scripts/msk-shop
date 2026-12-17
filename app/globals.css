@@ -120,6 +120,7 @@
   --color-chart-violet:   #932cdd;
   --color-chart-teal:     #09716e;
   --color-chart-fuchsia:  #af1dab;
+  --color-chart-indigo:   #5757e1;
 
   /* The Business tier in the ticket bot statistics. Amber, so it reads apart
      from premium (green) and hosted (warning) at a glance. */
@@ -196,6 +197,7 @@
     --color-chart-violet:   #b56ee7;
     --color-chart-teal:     #0d9c97;
     --color-chart-fuchsia:  #e24bdd;
+    --color-chart-indigo:   #7171e6;
     --color-tier-business:  #d9a400;
     --color-sale:           #ff6663;
 

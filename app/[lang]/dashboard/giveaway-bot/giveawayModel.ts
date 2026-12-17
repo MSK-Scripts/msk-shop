@@ -99,7 +99,7 @@ export interface Settings {
 }
 
 /** The languages the bot speaks (SUPPORTED_LANGS in its src/utils/i18n.js). */
-export const BOT_LANGS = ['en', 'de', 'fr', 'es', 'hu', 'pl', 'pt'] as const
+export const BOT_LANGS = ['en', 'de', 'fr', 'es', 'hu', 'pl', 'pt', 'ja'] as const
 /** Discord's button styles the bot maps (STYLE_MAP in its src/utils/embeds.js). */
 export const BUTTON_STYLES = ['PRIMARY', 'SECONDARY', 'SUCCESS', 'DANGER'] as const
 

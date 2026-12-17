@@ -30,6 +30,7 @@ import { POST as actionPOST } from '@/app/api/giveaway/action/route'
 import { POST as resultDeletePOST } from '@/app/api/giveaway-result/delete/route'
 import { query } from '@/lib/db'
 import { controlGet, controlPost } from '@/lib/giveawayControl'
+import { BOT_LANGS } from '@/app/[lang]/dashboard/giveaway-bot/giveawayModel'
 import { deleteResultPages } from '@/lib/giveawayResults'
 import { GIVEAWAY_SESSION_COOKIE, signGiveawaySession } from '@/lib/giveawaySession'
 
@@ -102,6 +103,15 @@ describe('action route: preview', () => {
     const res = await write({ action: 'preview', title: 'T', description: 'D', duration: '1d', guildId: FOREIGN, userId: '1', lang: 'de' })
     expect(res.status).toBe(200)
     expect(controlPost).toHaveBeenCalledWith(GUILD, '/giveaway/preview', { title: 'T', description: 'D', duration: '1d', lang: 'de' })
+  })
+
+  it('lets every language of the bot through, Japanese included', async () => {
+    for (const lang of BOT_LANGS) {
+      const res = await write({ action: 'preview', title: 'T', description: 'D', lang })
+      expect(res.status, lang).toBe(200)
+    }
+    expect(BOT_LANGS).toContain('ja')
+    expect(controlPost).toHaveBeenLastCalledWith(GUILD, '/giveaway/preview', { title: 'T', description: 'D', lang: BOT_LANGS.at(-1) })
   })
 
   it('refuses a language the bot does not speak', async () => {

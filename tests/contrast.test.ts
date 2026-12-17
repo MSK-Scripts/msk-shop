@@ -145,6 +145,7 @@ const PAIRS: Pair[] = [
   ['Chart label violet on the tile',     'chart-violet',  'muted', 4.5],
   ['Chart label teal on the tile',       'chart-teal',    'muted', 4.5],
   ['Chart label fuchsia on the tile',    'chart-fuchsia', 'muted', 4.5],
+  ['Chart label indigo on the tile',     'chart-indigo',  'muted', 4.5],
   ['Chart label Business on the tile',   'tier-business', 'muted', 4.5],
 
   // Sale price on a product card, in the buy box and in a chosen variant.
