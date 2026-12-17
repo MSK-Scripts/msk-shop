@@ -49,6 +49,7 @@ export default function StatsClient({
     { key: 'hu', label: 'HU', bg: 'bg-[var(--color-chart-violet)]',  text: 'text-[var(--color-chart-violet)]' },
     { key: 'pl', label: 'PL', bg: 'bg-[var(--color-chart-teal)]',    text: 'text-[var(--color-chart-teal)]' },
     { key: 'pt', label: 'PT', bg: 'bg-[var(--color-chart-fuchsia)]', text: 'text-[var(--color-chart-fuchsia)]' },
+    { key: 'ja', label: 'JA', bg: 'bg-[var(--color-chart-indigo)]',  text: 'text-[var(--color-chart-indigo)]' },
   ]
   const langTotal = langItems.reduce((s, i) => s + (stats.langs[i.key] ?? 0), 0)
 
