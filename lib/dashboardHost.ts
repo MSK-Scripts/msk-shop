@@ -42,14 +42,15 @@ export function isGeneratedHost(host: string | null | undefined): boolean {
 }
 
 export class DashboardHostError extends Error {
-  constructor(message: string, readonly kind: 'dns' | 'vhost' | 'ssl' = 'vhost') {
+  constructor(message: string, readonly kind: 'dns' | 'vhost' | 'ssl' | 'taken' = 'vhost') {
     super(message)
     this.name = 'DashboardHostError'
   }
 }
 
 function vhostError(err: unknown): DashboardHostError {
-  // bot-vhost-create.sh exits 20 for certbot failures and 10 for Apache ones.
+  // bot-vhost-create.sh exits 20 for certbot failures, 10 for Apache ones and 30
+  // when another site of this server already answers to the name.
   const code = (err as { code?: unknown })?.code
   if (code === 20) {
     return new DashboardHostError(
@@ -57,6 +58,7 @@ function vhostError(err: unknown): DashboardHostError {
       'ssl',
     )
   }
+  if (code === 30) return new DashboardHostError('This domain is already in use.', 'taken')
   return new DashboardHostError('Failed to configure the web server for this domain.', 'vhost')
 }
 

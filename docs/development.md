@@ -133,6 +133,8 @@ lib/                        Server and shared logic, grouped by area:
 │   discordGuilds.ts, discordPermissions.ts             Guild ownership and Discord rights
 ├── adminApi.ts, adminAuth.ts, adminPerms.ts, adminAudit.ts   Admin route wrapper and permissions
 ├── stripe.ts, tiers.ts, mail.ts, emails/               Subscriptions, tier limits, mail
+├── billingCustomer.ts      Who may open a Stripe customer's portal
+├── keyedLock.ts            One task at a time per key (domain changes of a guild)
 ├── botProvision.ts, botEnv.ts, dashboardHost.ts,
 │   ionosDns.ts, customDomain.ts, hostedBot.ts, pm2.ts  Bot hosting and domains
 ├── images.ts, adminImages.ts, imageUploads.ts,
@@ -157,6 +159,7 @@ scripts/                    Deployed with the repo to /opt/msk-shop/scripts (kep
 ├── tebex-stats.js          Nightly snapshot of the shop figures shown on the homepage
 ├── vhost-create.sh, vhost-delete.sh           Apache vhost + SSL for transcript custom domains
 ├── bot-vhost-create.sh, bot-vhost-delete.sh   Apache vhost for hosted bot dashboards
+├── vhost-guard.sh          Sourced by the vhost scripts: never touch another site's config
 ├── bot-provision.js        Installs and starts a hosted bot (spawned, not a cron)
 ├── image-ingest.js, image-sync-check.js, image-label-import.js,
 │   image-pedshot-prepare.js, labels/          Image CDN tooling

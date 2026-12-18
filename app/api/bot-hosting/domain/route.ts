@@ -8,6 +8,7 @@ import { TIER_CONFIG }               from '@/lib/tiers'
 import { rateLimit, getClientIp }    from '@/lib/rateLimit'
 import { patchBotEnv }               from '@/lib/botEnv'
 import { isInOwnZone }               from '@/lib/ionosDns'
+import { withLock }                  from '@/lib/keyedLock'
 import {
   publishDashboardHost, unpublishDashboardHost, DashboardHostError,
   dashboardUrl, dashboardRedirectUri,
@@ -66,6 +67,22 @@ async function activate(guild: DashboardGuild, domain: string) {
   )
 }
 
+/** Tell the bot which address it is served under. Restarts it only if that is news. */
+async function pointBotAt(guildId: string, host: string) {
+  try {
+    const changed = await patchBotEnv(guildId, { DASHBOARD_PUBLIC_URL: dashboardUrl(host) })
+    if (changed.length > 0) await execAsync(`pm2 restart ticketbot-${guildId}`, { timeout: 20_000 })
+  } catch (err) {
+    console.error('[hosting/domain] could not point the bot at its address:', err)
+  }
+}
+
+function activationError(err: unknown) {
+  const kind = err instanceof DashboardHostError ? err.kind : null
+  if (kind === 'taken') return NextResponse.json({ error: 'domain_taken' }, { status: 409 })
+  return NextResponse.json({ error: kind === 'ssl' ? 'ssl_failed' : 'setup_failed' }, { status: 500 })
+}
+
 /** Shared gate for all three verbs. */
 async function gate(req: NextRequest) {
   const auth = await authorizeGuild(req.nextUrl.searchParams.get('guildId'))
@@ -78,6 +95,20 @@ async function gate(req: NextRequest) {
   return { guild }
 }
 
+/** One change per guild at a time. The handler passes the gate again, so it works
+ *  on the row as the change before it left it. */
+function oneAtATime(handler: (req: NextRequest) => Promise<NextResponse>) {
+  return async (req: NextRequest): Promise<NextResponse> => {
+    const g = await gate(req)
+    if (g.error) return g.error
+    return withLock(`dashboard-domain:${g.guild.guild_id}`, () => handler(req))
+  }
+}
+
+export const POST   = oneAtATime(saveDomain)
+export const PATCH  = oneAtATime(checkDomain)
+export const DELETE = oneAtATime(removeDomain)
+
 /** Certificate issuance and Apache reloads are shared infrastructure; a DNS
  *  lookup is not. Only the expensive branch is bounded, so a customer can click
  *  "check DNS" as often as they like while waiting for propagation — the same
@@ -89,9 +120,9 @@ function provisionAllowed(req: NextRequest, guildId: string): boolean {
 
 // ── POST: save a domain and, if DNS already points here, activate it ─────────
 
-export async function POST(req: NextRequest) {
+async function saveDomain(req: NextRequest): Promise<NextResponse> {
   const g = await gate(req)
-  if ('error' in g) return g.error
+  if (g.error) return g.error
   const guild = g.guild
 
   let domain: string
@@ -121,18 +152,23 @@ export async function POST(req: NextRequest) {
   )
   if (taken) return NextResponse.json({ error: 'domain_taken' }, { status: 409 })
 
-  // Replacing a different, already active domain: take the old one down first,
-  // otherwise its vhost keeps answering and its certificate keeps renewing for a
-  // name we no longer serve.
-  if (guild.dashboard_domain && guild.dashboard_domain !== domain && guild.dashboard_domain_status === 'active') {
-    await unpublishDashboardHost(guild.dashboard_domain)
-  }
+  // A different domain that is live right now. It is taken down last, once the
+  // row names the new one, and stays in place if the new one fails. Not taking it
+  // down at all would leave its vhost answering and its certificate renewing.
+  const replaced =
+    guild.dashboard_domain !== domain && guild.dashboard_domain_status === 'active' ? guild.dashboard_domain : null
 
   if (!(await pointsHere(domain))) {
     await query(
       `UPDATE ticketbot_guilds SET dashboard_domain = ?, dashboard_domain_status = 'pending_dns' WHERE guild_id = ?`,
       [domain, guild.guild_id],
     )
+    if (replaced) {
+      // Back to our own host until DNS is ready, or the bot's login would keep
+      // redirecting to the domain that has just gone.
+      if (guild.dashboard_host) await pointBotAt(guild.guild_id, guild.dashboard_host)
+      await unpublishDashboardHost(replaced)
+    }
     return NextResponse.json({
       status: 'pending_dns', domain, serverIp: process.env.SERVER_PUBLIC_IP ?? null,
     })
@@ -146,15 +182,21 @@ export async function POST(req: NextRequest) {
     await activate({ ...guild, dashboard_domain: domain }, domain)
   } catch (err) {
     console.error('[hosting/domain] activation failed:', err)
-    await query(
-      `UPDATE ticketbot_guilds SET dashboard_domain = ?, dashboard_domain_status = 'pending_dns' WHERE guild_id = ?`,
-      [domain, guild.guild_id],
-    )
-    return NextResponse.json(
-      { error: err instanceof DashboardHostError && err.kind === 'ssl' ? 'ssl_failed' : 'setup_failed' },
-      { status: 500 },
-    )
+    // Somebody else's name: saving it would reserve it for this guild.
+    if (err instanceof DashboardHostError && err.kind === 'taken') return activationError(err)
+    if (replaced) {
+      await unpublishDashboardHost(domain)
+      await pointBotAt(guild.guild_id, replaced)
+    } else {
+      // Nothing to fall back to. Remember the name, so "check DNS" can try again.
+      await query(
+        `UPDATE ticketbot_guilds SET dashboard_domain = ?, dashboard_domain_status = 'pending_dns' WHERE guild_id = ?`,
+        [domain, guild.guild_id],
+      )
+    }
+    return activationError(err)
   }
+  await unpublishDashboardHost(replaced)
 
   return NextResponse.json({
     status: 'active', domain,
@@ -164,9 +206,9 @@ export async function POST(req: NextRequest) {
 
 // ── PATCH: the customer set the DNS record and wants us to look again ────────
 
-export async function PATCH(req: NextRequest) {
+async function checkDomain(req: NextRequest): Promise<NextResponse> {
   const g = await gate(req)
-  if ('error' in g) return g.error
+  if (g.error) return g.error
   const guild = g.guild
 
   const domain = guild.dashboard_domain
@@ -186,10 +228,7 @@ export async function PATCH(req: NextRequest) {
     await activate(guild, domain)
   } catch (err) {
     console.error('[hosting/domain] activation failed:', err)
-    return NextResponse.json(
-      { error: err instanceof DashboardHostError && err.kind === 'ssl' ? 'ssl_failed' : 'setup_failed' },
-      { status: 500 },
-    )
+    return activationError(err)
   }
 
   return NextResponse.json({
@@ -200,9 +239,9 @@ export async function PATCH(req: NextRequest) {
 
 // ── DELETE: back to the generated subdomain ──────────────────────────────────
 
-export async function DELETE(req: NextRequest) {
+async function removeDomain(req: NextRequest): Promise<NextResponse> {
   const g = await gate(req)
-  if ('error' in g) return g.error
+  if (g.error) return g.error
   const guild = g.guild
 
   if (guild.dashboard_domain) await unpublishDashboardHost(guild.dashboard_domain)

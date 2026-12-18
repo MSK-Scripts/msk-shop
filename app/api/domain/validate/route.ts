@@ -3,7 +3,9 @@ import { promises as dns }       from 'dns';
 import { execFile }              from 'child_process';
 import { promisify }             from 'util';
 import { authorizeGuild }        from '@/lib/dashboardAuth';
+import { withLock }              from '@/lib/keyedLock';
 import { query }                 from '@/lib/db';
+import { customDomainProblem, vhostCreateProblem, VHOST_CREATE_TIMEOUT } from '@/lib/customDomain';
 import { TIER_CONFIG }           from '@/lib/tiers';
 import { rateLimit, getClientIp } from '@/lib/rateLimit';
 
@@ -31,6 +33,14 @@ export async function POST(req: Request): Promise<NextResponse> {
   }
 
   // Auth — the session's Discord user must own this guild
+  const auth = await authorizeGuild(guildId);
+  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+
+  return withLock(`domain:${guildId}`, () => validateDomain(req, guildId));
+}
+
+/** Runs alone for this guild, and reads it again: an earlier change may be in by now. */
+async function validateDomain(req: Request, guildId: string): Promise<NextResponse> {
   const auth = await authorizeGuild(guildId);
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
   const guild = auth.guild;
@@ -64,6 +74,11 @@ export async function POST(req: Request): Promise<NextResponse> {
 
   // DNS is now OK and status was pending — create VHost
   if (guild.domain_status !== 'active') {
+    // Checked again and not only when saving: the name may have been saved before
+    // this rule existed, or have become a dashboard since.
+    const problem = await customDomainProblem(guild.custom_domain, guildId);
+    if (problem) return NextResponse.json({ error: problem.error }, { status: problem.status });
+
     // Rate limit ONLY the provisioning step — it runs certbot against the shared
     // Let's Encrypt ACME quota. Shared bucket with /api/domain/set so the total
     // number of cert-issuing attempts per guild is bounded, while normal DNS
@@ -83,15 +98,11 @@ export async function POST(req: Request): Promise<NextResponse> {
         guild.custom_domain,
         guildId,
         process.env.ADMIN_EMAIL ?? 'info@msk-scripts.de',
-      ]);
+      ], VHOST_CREATE_TIMEOUT);
     } catch (err) {
       console.error('[domain/validate] VHost creation failed:', err);
-      // vhost-create.sh exits 20 when certbot/SSL issuance failed (vs 10 for an
-      // Apache/vhost problem) — surface a precise, actionable message.
-      const msg = (err as { code?: unknown }).code === 20
-        ? 'Could not issue an SSL certificate for this domain. Make sure its A-record points to our server; if it already does, please contact support.'
-        : 'Failed to configure domain on the server.';
-      return NextResponse.json({ error: msg }, { status: 500 });
+      const { status, error } = vhostCreateProblem(err);
+      return NextResponse.json({ error }, { status });
     }
 
     await query(

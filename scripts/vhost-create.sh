@@ -58,6 +58,12 @@ VHOST_FILE="/etc/apache2/sites-available/$DOMAIN.conf"
 # braces.
 WEBROOT="/var/www/html"
 
+# ── Refuse a name that belongs to another site (exit 30) ──────────────────────
+# Before anything is written and before the rollback trap is armed: the rollback
+# deletes the config file, which must never be somebody else's.
+source "$(dirname "${BASH_SOURCE[0]}")/vhost-guard.sh"
+assert_vhost_free /etc/apache2 "$DOMAIN" "custom-$GUILD_ID-error.log"
+
 # ── Rollback trap ─────────────────────────────────────────────────────────────
 # If anything goes wrong after we've created the VHost but before we finish,
 # clean up so we don't leave a half-configured site enabled.
@@ -111,6 +117,8 @@ cat > "$VHOST_FILE" << APACHE
     <Location /.well-known/acme-challenge/>
         Require all granted
     </Location>
+
+    ErrorLog \${APACHE_LOG_DIR}/custom-$GUILD_ID-error.log
 </VirtualHost>
 APACHE
 
@@ -120,6 +128,7 @@ CREATED_VHOST=1
 # Exit code convention (read by the /api/domain routes to show a precise message):
 #   10 = Apache / vhost setup failed
 #   20 = SSL certificate issuance failed (certbot)
+#   30 = the name belongs to another site on this server (vhost-guard.sh)
 apache2ctl configtest || { echo "ERROR: apache config test failed for $DOMAIN" >&2; exit 10; }
 apache2ctl graceful   || { echo "ERROR: apache reload failed for $DOMAIN"      >&2; exit 10; }
 

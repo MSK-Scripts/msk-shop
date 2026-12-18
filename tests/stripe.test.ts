@@ -5,6 +5,7 @@ import {
   priceIdForTier,
   resolveTierFromPrice,
   isActiveSubStatus,
+  isEndedSubStatus,
   priceIdFromSubscription,
   periodEndFromSubscription,
 } from '@/lib/stripe'
@@ -88,6 +89,17 @@ describe('isActiveSubStatus', () => {
     expect(isActiveSubStatus('canceled')).toBe(false)
     expect(isActiveSubStatus('past_due')).toBe(false)
     expect(isActiveSubStatus('unpaid')).toBe(false)
+  })
+})
+
+describe('isEndedSubStatus', () => {
+  it('ends the tier only when Stripe has stopped trying', () => {
+    for (const status of ['canceled', 'unpaid', 'incomplete_expired', 'paused'] as const) {
+      expect(isEndedSubStatus(status)).toBe(true)
+    }
+    for (const status of ['active', 'trialing', 'past_due', 'incomplete'] as const) {
+      expect(isEndedSubStatus(status)).toBe(false)
+    }
   })
 })
 
