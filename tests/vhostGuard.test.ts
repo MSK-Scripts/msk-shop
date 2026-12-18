@@ -32,12 +32,12 @@ function site(file: string, content: string) {
   writeFileSync(`${dir}/sites-enabled/${file}`, content)
 }
 
-function isFree(host: string, marker = MARKER): boolean {
+function isFree(host: string, marker = MARKER, prelude = ''): boolean {
   // The script comes in over stdin and the paths as its arguments, so no path
   // ever becomes part of a command line.
   const run = spawnSync(BASH, ['-s', '--', dir, host, marker], {
     cwd: process.cwd(),
-    input: 'set -euo pipefail; source scripts/vhost-guard.sh; assert_vhost_free "$1" "$2" "$3"\n',
+    input: `set -euo pipefail; ${prelude} source scripts/vhost-guard.sh; assert_vhost_free "$1" "$2" "$3"\n`,
     encoding: 'utf8',
   })
   expect([0, 30]).toContain(run.status)
@@ -72,13 +72,28 @@ describe.skipIf(!usable)('assert_vhost_free', () => {
     ['scheme and port', 'ServerName https://www.example.org:443'],
     ['one of several aliases', 'ServerName example.org\n  ServerAlias a.example.org www.example.org'],
     ['CRLF', 'ServerName www.example.org\r'],
+    ['double quotes', 'ServerName "www.example.org"'],
+    ['single quotes', "ServerName 'www.example.org'"],
+    ['a continued line', 'ServerAlias a.example.org \\\n    www.example.org'],
+    ['a continued line with CRLF', 'ServerAlias \\\r\n  b.example.org \\\r\n  www.example.org\r'],
+    ['a continued last line', 'ServerAlias www.example.org \\'],
   ])('refuses a name served from a differently named file (%s)', (_label, content) => {
     site('main-site_ssl.conf', `${content}\n`)
     expect(isFree('www.example.org')).toBe(false)
   })
 
+  it('refuses when a config could not be read through', () => {
+    site('main.conf', 'ServerName www.example.org\n')
+    expect(isFree('tickets.example.com', MARKER, 'awk() { return 2; };')).toBe(false)
+  })
+
+  it('skips a folder among the enabled sites', () => {
+    mkdirSync(`${dir}/sites-enabled/backup`)
+    expect(isFree('tickets.example.com')).toBe(true)
+  })
+
   it('ignores comments and names that only contain the host', () => {
-    site('main.conf', '# ServerName tickets.example.com\nServerName my-tickets.example.com\nServerAlias tickets.example.com.au\n')
+    site('main.conf', '# ServerName tickets.example.com\n# ServerAlias \\\n  tickets.example.com\nServerName my-tickets.example.com\nServerAlias tickets.example.com.au\n')
     expect(isFree('tickets.example.com')).toBe(true)
   })
 })

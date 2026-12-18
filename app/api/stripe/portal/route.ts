@@ -37,7 +37,7 @@ export async function POST(req: Request): Promise<NextResponse> {
 
   try {
     // The portal belongs to the person who pays, not to whoever owns the server.
-    if (!(await isOwnBillingCustomer(auth.guild, auth.discordUserId))) {
+    if (!(await isOwnBillingCustomer(customerId, auth.discordUserId))) {
       return NextResponse.json(
         { error: 'The billing of this server belongs to another account. Please contact support.' },
         { status: 403 },

@@ -1,11 +1,6 @@
 import { queryOne } from '@/lib/db';
 import { getStripe } from '@/lib/stripe';
 
-interface BilledGuild {
-  stripe_customer_id:     string | null;
-  stripe_subscription_id: string | null;
-}
-
 /**
  * Whether the Stripe customer stored on a guild is this person.
  *
@@ -18,20 +13,16 @@ interface BilledGuild {
  *
  * `ticketbot_customers` is asked first. It keeps one customer per person, the
  * newest, so somebody who ended up with two is not on file with the older one.
- * For them the buyer recorded on the subscription itself decides, otherwise they
- * could no longer cancel it here.
+ * For them the buyer recorded on that customer's subscriptions decides, ended
+ * ones included: the invoices stay theirs after the last one is over.
  */
-export async function isOwnBillingCustomer(guild: BilledGuild, discordUserId: string): Promise<boolean> {
-  if (!guild.stripe_customer_id) return false;
-
+export async function isOwnBillingCustomer(customerId: string, discordUserId: string): Promise<boolean> {
   const onFile = await queryOne<{ discord_user_id: string }>(
     'SELECT discord_user_id FROM ticketbot_customers WHERE stripe_customer_id = ?',
-    [guild.stripe_customer_id],
+    [customerId],
   );
   if (onFile) return onFile.discord_user_id === discordUserId;
 
-  if (!guild.stripe_subscription_id) return false;
-  const sub        = await getStripe().subscriptions.retrieve(guild.stripe_subscription_id);
-  const customerId = typeof sub.customer === 'string' ? sub.customer : sub.customer?.id;
-  return customerId === guild.stripe_customer_id && sub.metadata?.discord_user_id === discordUserId;
+  const subs = await getStripe().subscriptions.list({ customer: customerId, status: 'all', limit: 100 });
+  return subs.data.some(sub => sub.metadata?.discord_user_id === discordUserId);
 }

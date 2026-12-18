@@ -3,8 +3,9 @@ import { promises as dns }       from 'dns';
 import { execFile }              from 'child_process';
 import { promisify }             from 'util';
 import { authorizeGuild }        from '@/lib/dashboardAuth';
+import { withLock }              from '@/lib/keyedLock';
 import { query }                 from '@/lib/db';
-import { customDomainProblem, vhostCreateProblem } from '@/lib/customDomain';
+import { customDomainProblem, vhostCreateProblem, VHOST_CREATE_TIMEOUT } from '@/lib/customDomain';
 import { TIER_CONFIG }           from '@/lib/tiers';
 import { rateLimit, getClientIp } from '@/lib/rateLimit';
 
@@ -32,6 +33,14 @@ export async function POST(req: Request): Promise<NextResponse> {
   }
 
   // Auth — the session's Discord user must own this guild
+  const auth = await authorizeGuild(guildId);
+  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+
+  return withLock(`domain:${guildId}`, () => validateDomain(req, guildId));
+}
+
+/** Runs alone for this guild, and reads it again: an earlier change may be in by now. */
+async function validateDomain(req: Request, guildId: string): Promise<NextResponse> {
   const auth = await authorizeGuild(guildId);
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
   const guild = auth.guild;
@@ -89,7 +98,7 @@ export async function POST(req: Request): Promise<NextResponse> {
         guild.custom_domain,
         guildId,
         process.env.ADMIN_EMAIL ?? 'info@msk-scripts.de',
-      ]);
+      ], VHOST_CREATE_TIMEOUT);
     } catch (err) {
       console.error('[domain/validate] VHost creation failed:', err);
       const { status, error } = vhostCreateProblem(err);

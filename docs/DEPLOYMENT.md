@@ -119,6 +119,9 @@ nach `main` pushen. CI läuft → bei Grün triggert der Deploy automatisch.
 - **Direkt am Server:** `/opt/msk-shop/scripts/deploy.sh <commit-sha>`
 - Letzte erfolgreiche Stände sind als `deploy-<timestamp>`-Tags markiert
   (`git tag | grep deploy-`).
+- **Vor einem Rollback hinter den 19.12.2026:** prüfen, ob in Stripe gerade ein Abo
+  `past_due` ist. Ältere Stände behandeln das als Kündigung und bauen Hosting, Domain und
+  Transkript-Aufbewahrung ab. Solange so ein Abo läuft, nicht so weit zurückgehen.
 
 ---
 

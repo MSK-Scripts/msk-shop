@@ -26,6 +26,7 @@ vi.mock('dns', () => {
 
 import { POST as setDomain } from '@/app/api/domain/set/route'
 import { POST as validateDomain } from '@/app/api/domain/validate/route'
+import { POST as removeDomain } from '@/app/api/domain/remove/route'
 import { publishDashboardHost } from '@/lib/dashboardHost'
 
 const GUILD = '123456789012345678'
@@ -41,6 +42,7 @@ const req = (body: object) => new Request('https://www.msk-scripts.de/api/domain
 
 beforeEach(() => {
   vi.clearAllMocks()
+  query.mockReset()
   process.env.SERVER_PUBLIC_IP = '203.0.113.7'
   queryOne.mockResolvedValue(null)
 })
@@ -87,6 +89,20 @@ describe('POST /api/domain/set', () => {
     expect(scripts()).toEqual([['vhost-create.sh', 'new.example.com'], ['vhost-delete.sh', 'old.example.com']])
   })
 
+  // Changes of one server wait for each other, so a script that hangs must end.
+  it('gives every script call a timeout', async () => {
+    as({ custom_domain: 'old.example.com', domain_status: 'active' })
+    await setDomain(req({ guildId: GUILD, domain: 'new.example.com' }))
+    as({ custom_domain: 'tickets.example.com', domain_status: 'pending_dns' })
+    await validateDomain(req({ guildId: GUILD }))
+    as({ custom_domain: 'tickets.example.com', domain_status: 'active' })
+    await removeDomain(req({ guildId: GUILD }))
+    expect(execFile).toHaveBeenCalledTimes(4)
+    for (const call of execFile.mock.calls) {
+      expect(call[2]).toEqual({ timeout: expect.any(Number) })
+    }
+  })
+
   it('takes the old domain down when the new one is saved as pending', async () => {
     process.env.SERVER_PUBLIC_IP = '203.0.113.99'
     as({ custom_domain: 'old.example.com', domain_status: 'active' })
@@ -103,6 +119,34 @@ describe('POST /api/domain/set', () => {
     expect((await setDomain(req({ guildId: GUILD, domain: 'new.example.com' }))).ok).toBe(false)
     expect(scripts()).toEqual([['vhost-create.sh', 'new.example.com']])
     expect(query).not.toHaveBeenCalled()
+  })
+
+  // The second request must see what the first one saved, or the first one's
+  // cleanup would delete the domain the second one has just put back.
+  it('handles two changes of the same server one after the other', async () => {
+    const row = { custom_domain: 'old.example.com', domain_status: 'active' }
+    authorizeGuild.mockImplementation(async () => ({
+      ok: true, discordUserId: '1', guildId: GUILD, guild: { guild_id: GUILD, tier: 'premium', active: 1, ...row },
+    }))
+    query.mockImplementation(async (_sql: string, [domain]: string[]) => { row.custom_domain = domain })
+    let finishCreate = () => {}
+    execFile.mockImplementationOnce((...args: unknown[]) => {
+      finishCreate = () => (args.at(-1) as (e: null, out: unknown) => void)(null, { stdout: '', stderr: '' })
+    })
+
+    const first = setDomain(req({ guildId: GUILD, domain: 'new.example.com' }))
+    const second = setDomain(req({ guildId: GUILD, domain: 'old.example.com' }))
+    await vi.waitFor(() => expect(execFile).toHaveBeenCalledTimes(1))
+    await new Promise(resolve => setTimeout(resolve, 20))
+    expect(execFile).toHaveBeenCalledTimes(1)
+
+    finishCreate()
+    await Promise.all([first, second])
+    expect(scripts()).toEqual([
+      ['vhost-create.sh', 'new.example.com'], ['vhost-delete.sh', 'old.example.com'],
+      ['vhost-create.sh', 'old.example.com'], ['vhost-delete.sh', 'new.example.com'],
+    ])
+    expect(row.custom_domain).toBe('old.example.com')
   })
 
   it('reports a name the web server already serves as taken', async () => {

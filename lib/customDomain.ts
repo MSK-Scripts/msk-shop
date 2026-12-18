@@ -6,6 +6,11 @@ import type { ScopedGuildId } from '@/lib/guildScope';
 
 const execFileAsync = promisify(execFile);
 
+/** Upper bounds for the vhost scripts. Creating one waits for certbot. Domain
+ *  changes of a guild queue up behind each other, so none may hang forever. */
+export const VHOST_CREATE_TIMEOUT = { timeout: 180_000 };
+export const VHOST_DELETE_TIMEOUT = { timeout: 60_000 };
+
 export interface DomainProblem { status: number; error: string }
 
 const DOMAIN_TAKEN: DomainProblem = {
@@ -79,7 +84,7 @@ export async function teardownCustomDomain(guildId: ScopedGuildId): Promise<void
 
   if (row.domain_status === 'active') {
     try {
-      await execFileAsync('sudo', ['/opt/msk-shop/scripts/vhost-delete.sh', row.custom_domain]);
+      await execFileAsync('sudo', ['/opt/msk-shop/scripts/vhost-delete.sh', row.custom_domain], VHOST_DELETE_TIMEOUT);
     } catch (err) {
       console.error(`[customDomain] vhost teardown failed for guild ${guildId}:`, err);
     }

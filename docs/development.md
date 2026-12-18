@@ -133,6 +133,8 @@ lib/                        Server and shared logic, grouped by area:
 │   discordGuilds.ts, discordPermissions.ts             Guild ownership and Discord rights
 ├── adminApi.ts, adminAuth.ts, adminPerms.ts, adminAudit.ts   Admin route wrapper and permissions
 ├── stripe.ts, tiers.ts, mail.ts, emails/               Subscriptions, tier limits, mail
+├── billingCustomer.ts      Who may open a Stripe customer's portal
+├── keyedLock.ts            One task at a time per key (domain changes of a guild)
 ├── botProvision.ts, botEnv.ts, dashboardHost.ts,
 │   ionosDns.ts, customDomain.ts, hostedBot.ts, pm2.ts  Bot hosting and domains
 ├── images.ts, adminImages.ts, imageUploads.ts,

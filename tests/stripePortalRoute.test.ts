@@ -7,8 +7,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
  * Stripe customer, so owning the server must not be enough to open it.
  */
 
-const { queryOne, authorizeGuild, createPortal, retrieveSub } = vi.hoisted(() => ({
-  queryOne: vi.fn(), authorizeGuild: vi.fn(), createPortal: vi.fn(), retrieveSub: vi.fn(),
+const { queryOne, authorizeGuild, createPortal, listSubs } = vi.hoisted(() => ({
+  queryOne: vi.fn(), authorizeGuild: vi.fn(), createPortal: vi.fn(), listSubs: vi.fn(),
 }))
 
 vi.mock('@/lib/db', () => ({ queryOne }))
@@ -17,7 +17,7 @@ vi.mock('@/lib/serverLang', () => ({ getPreferredLang: async () => 'en' }))
 vi.mock('@/lib/stripe', () => ({
   getStripe: () => ({
     billingPortal: { sessions: { create: createPortal } },
-    subscriptions: { retrieve: retrieveSub },
+    subscriptions: { list: listSubs },
   }),
 }))
 
@@ -59,17 +59,19 @@ describe('POST /api/stripe/portal', () => {
 
   // ticketbot_customers keeps one customer per person, the newest. Someone with
   // an older second customer must still be able to cancel there.
-  it('falls back to the buyer recorded on the subscription when the customer is not on file', async () => {
+  // Their subscription may have ended long ago, the invoices are still theirs.
+  it.each(['sub_1', null])('falls back to the buyer recorded on the customer\'s subscriptions (bound: %s)', async (bound) => {
     queryOne.mockResolvedValue(null)
-    retrieveSub.mockResolvedValue({ customer: 'cus_1', metadata: { discord_user_id: 'new-owner' } })
-    expect((await open({ stripe_customer_id: 'cus_1', stripe_subscription_id: 'sub_1' })).status).toBe(200)
+    const guild = { stripe_customer_id: 'cus_1', stripe_subscription_id: bound }
+    listSubs.mockResolvedValue({ data: [{ metadata: { discord_user_id: 'new-owner' } }] })
+    expect((await open(guild)).status).toBe(200)
+    expect(listSubs).toHaveBeenCalledWith(expect.objectContaining({ customer: 'cus_1', status: 'all' }))
 
     createPortal.mockClear()
-    retrieveSub.mockResolvedValue({ customer: 'cus_1', metadata: { discord_user_id: 'old-owner' } })
-    expect((await open({ stripe_customer_id: 'cus_1', stripe_subscription_id: 'sub_1' })).status).toBe(403)
-    retrieveSub.mockResolvedValue({ customer: 'cus_other', metadata: { discord_user_id: 'new-owner' } })
-    expect((await open({ stripe_customer_id: 'cus_1', stripe_subscription_id: 'sub_1' })).status).toBe(403)
-    expect((await open({ stripe_customer_id: 'cus_1' })).status).toBe(403)
+    for (const data of [[{ metadata: { discord_user_id: 'old-owner' } }], [{ metadata: {} }], []]) {
+      listSubs.mockResolvedValue({ data })
+      expect((await open(guild)).status).toBe(403)
+    }
     expect(createPortal).not.toHaveBeenCalled()
   })
 

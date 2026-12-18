@@ -13,8 +13,7 @@
 #
 # Names are compared literally. A wildcard alias (ServerAlias *.example.com) does
 # not reserve the names below it: a catch-all like the one this server once had
-# would otherwise block every customer domain. Directives continued on the next
-# line with a backslash are not followed.
+# would otherwise block every customer domain.
 # =============================================================================
 
 # vhost_is_foreign APACHE_DIR HOST MARKER
@@ -28,7 +27,7 @@ vhost_is_foreign() {
 # assert_vhost_free APACHE_DIR HOST MARKER
 # Exits 30 unless HOST is unused, or used only by the caller's own config.
 assert_vhost_free() {
-    local dir="$1" host="${2,,}" marker="$3" file
+    local dir="$1" host="${2,,}" marker="$3" file status
 
     if vhost_is_foreign "$dir" "$host" "$marker"; then
         echo "ERROR: $host.conf belongs to another site, refusing to touch it" >&2
@@ -36,20 +35,31 @@ assert_vhost_free() {
     fi
 
     for file in "$dir"/sites-enabled/*; do
-        # Skips dangling symlinks and the unexpanded pattern of an empty folder.
-        [[ -r "$file" && "${file##*/}" != "$host.conf" ]] || continue
-        if awk -v host="$host" '
-            tolower($1) == "servername" || tolower($1) == "serveralias" {
-                for (i = 2; i <= NF; i++) {
-                    name = tolower($i)
-                    gsub(/\r|"/, "", name)
+        # Skips folders, dangling symlinks and the unexpanded pattern of an empty folder.
+        [[ -f "$file" && -r "$file" && "${file##*/}" != "$host.conf" ]] || continue
+        status=0
+        awk -v host="$host" -v quote="'" '
+            function check(text,    word, count, i, name) {
+                count = split(text, word)
+                if (tolower(word[1]) != "servername" && tolower(word[1]) != "serveralias") return
+                for (i = 2; i <= count; i++) {
+                    name = tolower(word[i])
+                    gsub(/"/, "", name)
+                    gsub(quote, "", name)
                     sub(/^[a-z]+:\/\//, "", name)
                     sub(/:[0-9]+$/, "", name)
                     if (name == host) found = 1
                 }
             }
-            END { exit !found }' "$file"; then
-            echo "ERROR: $host is already served by ${file##*/}" >&2
+            # Like Apache: a backslash at the end of a line joins the next one.
+            { sub(/\r$/, ""); line = line $0 }
+            line ~ /\\$/ { sub(/\\$/, "", line); next }
+            { check(line); line = "" }
+            END { check(line); exit !found }' "$file" || status=$?
+        # 1 is the only answer that means "not in here". If awk itself fails, the
+        # name counts as taken.
+        if (( status != 1 )); then
+            echo "ERROR: $host is already served by ${file##*/} (check returned $status)" >&2
             exit 30
         fi
     done

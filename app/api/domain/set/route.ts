@@ -3,8 +3,11 @@ import { execFile }                  from 'child_process';
 import { promisify }                 from 'util';
 import { promises as dns }           from 'dns';
 import { authorizeGuild }            from '@/lib/dashboardAuth';
+import { withLock }                  from '@/lib/keyedLock';
 import { query }                     from '@/lib/db';
-import { customDomainProblem, vhostCreateProblem } from '@/lib/customDomain';
+import {
+  customDomainProblem, vhostCreateProblem, VHOST_CREATE_TIMEOUT, VHOST_DELETE_TIMEOUT,
+} from '@/lib/customDomain';
 import { TIER_CONFIG }               from '@/lib/tiers';
 import { rateLimit, getClientIp }    from '@/lib/rateLimit';
 
@@ -39,6 +42,14 @@ export async function POST(req: Request): Promise<NextResponse> {
   // Auth — the session's Discord user must own this guild
   const auth = await authorizeGuild(guildId);
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+
+  return withLock(`domain:${guildId}`, () => setDomain(req, guildId, domain));
+}
+
+/** Runs alone for this guild, and reads it again: an earlier change may be in by now. */
+async function setDomain(req: Request, guildId: string, domain: string): Promise<NextResponse> {
+  const auth = await authorizeGuild(guildId);
+  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
   const guild = auth.guild;
 
   // Validate format
@@ -62,7 +73,7 @@ export async function POST(req: Request): Promise<NextResponse> {
   const removeReplacedVhost = async () => {
     if (!guild.custom_domain || guild.custom_domain === domain || guild.domain_status !== 'active') return;
     try {
-      await execFileAsync('sudo', ['/opt/msk-shop/scripts/vhost-delete.sh', guild.custom_domain]);
+      await execFileAsync('sudo', ['/opt/msk-shop/scripts/vhost-delete.sh', guild.custom_domain], VHOST_DELETE_TIMEOUT);
     } catch (err) {
       console.error('[domain/set] Failed to delete old VHost:', err);
     }
@@ -106,7 +117,7 @@ export async function POST(req: Request): Promise<NextResponse> {
       domain,
       guildId,
       process.env.ADMIN_EMAIL ?? 'info@msk-scripts.de',
-    ]);
+    ], VHOST_CREATE_TIMEOUT);
   } catch (err) {
     console.error('[domain/set] VHost creation failed:', err);
     const { status, error } = vhostCreateProblem(err);
