@@ -33,8 +33,13 @@ function site(file: string, content: string) {
 }
 
 function isFree(host: string, marker = MARKER): boolean {
-  const run = spawnSync(BASH, ['-c', 'set -euo pipefail; source "$1"; assert_vhost_free "$2" "$3" "$4"', '_',
-    join(process.cwd(), 'scripts/vhost-guard.sh').replaceAll('\\', '/'), dir, host, marker], { encoding: 'utf8' })
+  // The script comes in over stdin and the paths as its arguments, so no path
+  // ever becomes part of a command line.
+  const run = spawnSync(BASH, ['-s', '--', dir, host, marker], {
+    cwd: process.cwd(),
+    input: 'set -euo pipefail; source scripts/vhost-guard.sh; assert_vhost_free "$1" "$2" "$3"\n',
+    encoding: 'utf8',
+  })
   expect([0, 30]).toContain(run.status)
   return run.status === 0
 }
