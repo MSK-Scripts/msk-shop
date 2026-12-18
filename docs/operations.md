@@ -152,6 +152,10 @@ SPONSOR_GUILD_ID=your_guild_id
 SPONSOR_ROLE_ID=your_sponsor_role_id
 ```
 
+In Stripe, set what happens when all retries of a failed payment are used up (Billing, revenue
+recovery) to **cancel the subscription**. A guild keeps its paid tier while the subscription is
+`past_due`, so with "leave past due" it would keep it without ever paying.
+
 > Never commit `.env.local`. It is listed in `.gitignore`.
 
 For local development without a server database there is `docker-compose.dev.yml`, see the last section of [docs/DEPLOYMENT.md](DEPLOYMENT.md).

@@ -3,7 +3,8 @@ import { execFile }                  from 'child_process';
 import { promisify }                 from 'util';
 import { promises as dns }           from 'dns';
 import { authorizeGuild }            from '@/lib/dashboardAuth';
-import { query, queryOne }           from '@/lib/db';
+import { query }                     from '@/lib/db';
+import { customDomainProblem, vhostCreateProblem } from '@/lib/customDomain';
 import { TIER_CONFIG }               from '@/lib/tiers';
 import { rateLimit, getClientIp }    from '@/lib/rateLimit';
 
@@ -52,23 +53,20 @@ export async function POST(req: Request): Promise<NextResponse> {
     return NextResponse.json({ error: 'Custom domains require a paid tier.' }, { status: 403 });
   }
 
-  // Check domain not already taken by another guild
-  const existing = await queryOne<{ guild_id: string }>(
-    `SELECT guild_id FROM ticketbot_guilds WHERE custom_domain = ? AND guild_id != ?`,
-    [domain, guildId],
-  );
-  if (existing) {
-    return NextResponse.json({ error: 'This domain is already registered to another server.' }, { status: 409 });
-  }
+  // Not one of our own names and not in use by anyone else
+  const problem = await customDomainProblem(domain, guildId);
+  if (problem) return NextResponse.json({ error: problem.error }, { status: problem.status });
 
-  // If domain changed and there was an old active domain → remove old VHost
-  if (guild.custom_domain && guild.custom_domain !== domain && guild.domain_status === 'active') {
+  // A replaced domain goes down last, once the row names the new one. If the new
+  // one fails, the old one keeps serving transcripts and the row stays true.
+  const removeReplacedVhost = async () => {
+    if (!guild.custom_domain || guild.custom_domain === domain || guild.domain_status !== 'active') return;
     try {
       await execFileAsync('sudo', ['/opt/msk-shop/scripts/vhost-delete.sh', guild.custom_domain]);
     } catch (err) {
       console.error('[domain/set] Failed to delete old VHost:', err);
     }
-  }
+  };
 
   // Validate DNS
   const dnsOk = await checkDns(domain);
@@ -79,6 +77,7 @@ export async function POST(req: Request): Promise<NextResponse> {
       `UPDATE ticketbot_guilds SET custom_domain = ?, domain_status = 'pending_dns' WHERE guild_id = ?`,
       [domain, guildId],
     );
+    await removeReplacedVhost();
     return NextResponse.json({
       success:      false,
       status:       'pending_dns',
@@ -110,18 +109,15 @@ export async function POST(req: Request): Promise<NextResponse> {
     ]);
   } catch (err) {
     console.error('[domain/set] VHost creation failed:', err);
-    // vhost-create.sh exits 20 when certbot/SSL issuance failed (vs 10 for an
-    // Apache/vhost problem) — surface a precise, actionable message.
-    const msg = (err as { code?: unknown }).code === 20
-      ? 'Could not issue an SSL certificate for this domain. Make sure its A-record points to our server; if it already does, please contact support.'
-      : 'Failed to configure domain on the server. Please try again.';
-    return NextResponse.json({ error: msg }, { status: 500 });
+    const { status, error } = vhostCreateProblem(err);
+    return NextResponse.json({ error }, { status });
   }
 
   await query(
     `UPDATE ticketbot_guilds SET custom_domain = ?, domain_status = 'active' WHERE guild_id = ?`,
     [domain, guildId],
   );
+  await removeReplacedVhost();
 
   return NextResponse.json({ success: true, status: 'active', domain });
 }

@@ -16,6 +16,7 @@
 # Exit codes (read by the API routes so they can show a precise message):
 #   10 = Apache / vhost setup failed
 #   20 = SSL certificate issuance failed (certbot, MODE=certbot only)
+#   30 = the name belongs to another site on this server (MODE=certbot only)
 # =============================================================================
 
 set -euo pipefail
@@ -80,6 +81,13 @@ fi
 
 VHOST_FILE="/etc/apache2/sites-available/$HOST.conf"
 
+# A certbot host is a name a customer typed in. Wildcard hosts are minted by us
+# (random label), and a repair run has to be able to write over a broken file.
+if [[ "$MODE" == "certbot" ]]; then
+    source "$(dirname "${BASH_SOURCE[0]}")/vhost-guard.sh"
+    assert_vhost_free /etc/apache2 "$HOST" "botdash-$HOST-error.log"
+fi
+
 # ── Rollback trap ─────────────────────────────────────────────────────────────
 
 CREATED_VHOST=0
@@ -112,6 +120,8 @@ if [[ "$MODE" == "certbot" ]]; then
     <Location /.well-known/acme-challenge/>
         Require all granted
     </Location>
+
+    ErrorLog \${APACHE_LOG_DIR}/botdash-$HOST-error.log
 </VirtualHost>
 APACHE
 

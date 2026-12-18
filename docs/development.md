@@ -157,6 +157,7 @@ scripts/                    Deployed with the repo to /opt/msk-shop/scripts (kep
 ├── tebex-stats.js          Nightly snapshot of the shop figures shown on the homepage
 ├── vhost-create.sh, vhost-delete.sh           Apache vhost + SSL for transcript custom domains
 ├── bot-vhost-create.sh, bot-vhost-delete.sh   Apache vhost for hosted bot dashboards
+├── vhost-guard.sh          Sourced by the vhost scripts: never touch another site's config
 ├── bot-provision.js        Installs and starts a hosted bot (spawned, not a cron)
 ├── image-ingest.js, image-sync-check.js, image-label-import.js,
 │   image-pedshot-prepare.js, labels/          Image CDN tooling

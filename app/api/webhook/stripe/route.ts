@@ -3,7 +3,7 @@ import type Stripe      from 'stripe';
 import type { ResultSetHeader } from 'mysql2';
 import { queryOne, withTransaction } from '@/lib/db';
 import {
-  getStripe, resolveTierFromPrice, isActiveSubStatus,
+  getStripe, resolveTierFromPrice, isActiveSubStatus, isEndedSubStatus,
   priceIdFromSubscription, periodEndFromSubscription,
   hasPaymentMethod, formatSubscriptionPrice, billingIntervalFromSubscription,
 } from '@/lib/stripe';
@@ -68,7 +68,8 @@ async function upsertCustomer(
 /**
  * Apply a subscription's current state to its guild. Grants the paid tier while
  * the subscription is active/trialing, and downgrades to basic (archiving any
- * hosted bot) once it reaches a terminal/non-paying state.
+ * hosted bot) once it has ended. In between, while Stripe retries a failed
+ * renewal (`past_due`), the guild keeps what it has.
  */
 async function applySubscription(sub: Stripe.Subscription): Promise<void> {
   const guildId       = sub.metadata?.guild_id;
@@ -100,8 +101,24 @@ async function applySubscription(sub: Stripe.Subscription): Promise<void> {
     return;
   }
 
-  // Terminal / non-paying status → downgrade.
-  await downgradeGuild(guildId);
+  if (isEndedSubStatus(sub.status)) {
+    await downgradeGuild(guildId, sub.id);
+    return;
+  }
+
+  // Neither paid nor over: only record the status, so the dashboard can say that
+  // a payment is open. Tier and expiry stay as they are. Bound to the
+  // subscription id, so a late event cannot touch a guild that has moved on to
+  // another subscription.
+  await withTransaction(async (conn) => {
+    await conn.execute(
+      `UPDATE ticketbot_guilds
+          SET stripe_status = ?
+        WHERE guild_id = ? AND stripe_subscription_id = ?`,
+      [sub.status, guildId, sub.id],
+    );
+  });
+  console.warn(`[stripe] guild ${guildId} keeps its tier, subscription is ${sub.status}`);
 }
 
 /**
@@ -190,7 +207,6 @@ async function handleTrialWillEnd(sub: Stripe.Subscription): Promise<void> {
   }
 }
 
-/** Downgrade a guild to basic and archive its hosted bot (if any). */
 /**
  * Order confirmation under § 312f BGB.
  *
@@ -284,10 +300,27 @@ const TIER_LABELS: Record<Tier, string> = {
   business:     'Business',
 };
 
-async function downgradeGuild(guildId: string): Promise<void> {
+/**
+ * Downgrade a guild to basic and archive its hosted bot (if any), because the
+ * subscription `subId` has ended.
+ *
+ * Does nothing while the guild is bound to a different subscription. One guild
+ * can have had several (two checkout tabs, or a new one bought after the old one
+ * went unpaid), and the end of one must not take away what the other pays for.
+ * No subscription on file does not count as a different one: a redelivery after
+ * a teardown that failed halfway looks like that and has to finish it.
+ */
+async function downgradeGuild(guildId: string, subId: string): Promise<void> {
   // basicDays is a hard-coded number from our own config, safe to inline.
   const basicDays = TIER_CONFIG.basic.storageDays;
-  await withTransaction(async (conn) => {
+  const downgraded = await withTransaction(async (conn) => {
+    const [rows] = await conn.execute(
+      'SELECT stripe_subscription_id FROM ticketbot_guilds WHERE guild_id = ? FOR UPDATE',
+      [guildId],
+    );
+    const bound = (rows as Array<{ stripe_subscription_id: string | null }>)[0]?.stripe_subscription_id;
+    if (bound && bound !== subId) return false;
+
     await conn.execute(
       `UPDATE ticketbot_guilds
           SET tier = 'basic', expires_at = NULL, stripe_subscription_id = NULL,
@@ -305,7 +338,12 @@ async function downgradeGuild(guildId: string): Promise<void> {
         WHERE guild_id = ?`,
       [guildId],
     );
+    return true;
   });
+  if (!downgraded) {
+    console.warn(`[stripe] subscription ${subId} ended, guild ${guildId} runs on another one and keeps its tier`);
+    return;
+  }
   console.info(`[stripe] guild ${guildId} → basic (subscription ended)`);
   // Reclaim premium-only resources: stop the hosted bot and tear down the custom
   // domain vhost/cert (custom_domain is kept but demoted to pending_dns so a later
@@ -373,14 +411,14 @@ export async function POST(req: Request): Promise<NextResponse> {
         const sub     = event.data.object as Stripe.Subscription;
         const guildId = sub.metadata?.guild_id;
         if (guildId) {
-          await downgradeGuild(guildId);
+          await downgradeGuild(guildId, sub.id);
         } else {
           // Fallback: locate the guild by its stored subscription id.
           const row = await queryOne<GuildIdRow>(
             'SELECT guild_id FROM ticketbot_guilds WHERE stripe_subscription_id = ?',
             [sub.id],
           );
-          if (row) await downgradeGuild(row.guild_id);
+          if (row) await downgradeGuild(row.guild_id, sub.id);
         }
         break;
       }
@@ -399,8 +437,9 @@ export async function POST(req: Request): Promise<NextResponse> {
       }
 
       case 'invoice.payment_failed': {
-        // Leave dunning to Stripe; the subscription will eventually move to a
-        // terminal status and trigger a downgrade. Just log here.
+        // Leave dunning to Stripe: the subscription is past_due until a retry
+        // succeeds or the retries run out, and only then does its status end it
+        // (see isEndedSubStatus). Just log here.
         console.warn('[stripe] invoice.payment_failed:', (event.data.object as Stripe.Invoice).id);
         break;
       }

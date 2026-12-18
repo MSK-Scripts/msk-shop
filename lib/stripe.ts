@@ -92,6 +92,26 @@ export function isActiveSubStatus(status: Stripe.Subscription.Status): boolean {
 }
 
 /**
+ * Subscription statuses that end the paid tier and everything that comes with it.
+ *
+ * Not the opposite of `isActiveSubStatus`. `past_due` is in neither: the last
+ * charge failed and Stripe is still retrying, for about two weeks by default,
+ * so the customer keeps what they have. Ending it means deleting things that no
+ * later payment brings back (hosted bot, custom domain, transcript retention).
+ * When the retries run out, the Stripe setting for failed payments decides what
+ * follows. It has to be "cancel" or "mark as unpaid": with "leave past due"
+ * nobody would ever be downgraded.
+ *
+ * `incomplete` is in neither either: the first payment is pending, so nothing
+ * was granted yet. A status Stripe adds later ends nothing until it is listed
+ * here. Mirrored in scripts/stripe-reconcile.js, see tests/stripeReconcile.test.ts.
+ */
+export function isEndedSubStatus(status: Stripe.Subscription.Status): boolean {
+  return status === 'canceled' || status === 'unpaid'
+      || status === 'incomplete_expired' || status === 'paused';
+}
+
+/**
  * Pull the (first) price id off a subscription object. Subscriptions in this shop
  * always carry exactly one line item (one tier per guild).
  */

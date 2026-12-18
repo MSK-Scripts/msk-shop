@@ -27,6 +27,12 @@ fi
 VHOST_FILE="/etc/apache2/sites-available/$HOST.conf"
 ENABLED_LINK="/etc/apache2/sites-enabled/$HOST.conf"
 
+# A domain that never went live is removed through here too, and its name may be
+# that of another site on this server. Exits 30 then, before the config and before
+# the certificate, which that site may be using from a file with another name.
+source "$(dirname "${BASH_SOURCE[0]}")/vhost-guard.sh"
+assert_vhost_free /etc/apache2 "$HOST" "botdash-$HOST-error.log"
+
 # Always clean up BOTH locations even when sites-available is already gone: a
 # dangling sites-enabled symlink makes `apache2ctl configtest` fail for the WHOLE
 # server, which then blocks every later reload and deploy, not just this host.

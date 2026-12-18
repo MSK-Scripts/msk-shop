@@ -66,6 +66,12 @@ async function activate(guild: DashboardGuild, domain: string) {
   )
 }
 
+function activationError(err: unknown) {
+  const kind = err instanceof DashboardHostError ? err.kind : null
+  if (kind === 'taken') return NextResponse.json({ error: 'domain_taken' }, { status: 409 })
+  return NextResponse.json({ error: kind === 'ssl' ? 'ssl_failed' : 'setup_failed' }, { status: 500 })
+}
+
 /** Shared gate for all three verbs. */
 async function gate(req: NextRequest) {
   const auth = await authorizeGuild(req.nextUrl.searchParams.get('guildId'))
@@ -150,10 +156,7 @@ export async function POST(req: NextRequest) {
       `UPDATE ticketbot_guilds SET dashboard_domain = ?, dashboard_domain_status = 'pending_dns' WHERE guild_id = ?`,
       [domain, guild.guild_id],
     )
-    return NextResponse.json(
-      { error: err instanceof DashboardHostError && err.kind === 'ssl' ? 'ssl_failed' : 'setup_failed' },
-      { status: 500 },
-    )
+    return activationError(err)
   }
 
   return NextResponse.json({
@@ -186,10 +189,7 @@ export async function PATCH(req: NextRequest) {
     await activate(guild, domain)
   } catch (err) {
     console.error('[hosting/domain] activation failed:', err)
-    return NextResponse.json(
-      { error: err instanceof DashboardHostError && err.kind === 'ssl' ? 'ssl_failed' : 'setup_failed' },
-      { status: 500 },
-    )
+    return activationError(err)
   }
 
   return NextResponse.json({

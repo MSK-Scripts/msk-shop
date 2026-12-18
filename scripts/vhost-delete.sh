@@ -25,6 +25,12 @@ fi
 VHOST_FILE="/etc/apache2/sites-available/$DOMAIN.conf"
 ENABLED_LINK="/etc/apache2/sites-enabled/$DOMAIN.conf"
 
+# Only what vhost-create.sh wrote, for whichever guild (exit 30 otherwise). The
+# marker is the start of its ErrorLog line and literal on purpose.
+source "$(dirname "${BASH_SOURCE[0]}")/vhost-guard.sh"
+# shellcheck disable=SC2016
+assert_vhost_free /etc/apache2 "$DOMAIN" '${APACHE_LOG_DIR}/custom-'
+
 # ── Disable and remove VHost ──────────────────────────────────────────────────
 # Always disable and clean up BOTH locations, even if the sites-available file is
 # already gone. A domain replacement (set → delete-old + create-new) or a prior

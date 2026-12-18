@@ -4,6 +4,7 @@ import { execFile }              from 'child_process';
 import { promisify }             from 'util';
 import { authorizeGuild }        from '@/lib/dashboardAuth';
 import { query }                 from '@/lib/db';
+import { customDomainProblem, vhostCreateProblem } from '@/lib/customDomain';
 import { TIER_CONFIG }           from '@/lib/tiers';
 import { rateLimit, getClientIp } from '@/lib/rateLimit';
 
@@ -64,6 +65,11 @@ export async function POST(req: Request): Promise<NextResponse> {
 
   // DNS is now OK and status was pending — create VHost
   if (guild.domain_status !== 'active') {
+    // Checked again and not only when saving: the name may have been saved before
+    // this rule existed, or have become a dashboard since.
+    const problem = await customDomainProblem(guild.custom_domain, guildId);
+    if (problem) return NextResponse.json({ error: problem.error }, { status: problem.status });
+
     // Rate limit ONLY the provisioning step — it runs certbot against the shared
     // Let's Encrypt ACME quota. Shared bucket with /api/domain/set so the total
     // number of cert-issuing attempts per guild is bounded, while normal DNS
@@ -86,12 +92,8 @@ export async function POST(req: Request): Promise<NextResponse> {
       ]);
     } catch (err) {
       console.error('[domain/validate] VHost creation failed:', err);
-      // vhost-create.sh exits 20 when certbot/SSL issuance failed (vs 10 for an
-      // Apache/vhost problem) — surface a precise, actionable message.
-      const msg = (err as { code?: unknown }).code === 20
-        ? 'Could not issue an SSL certificate for this domain. Make sure its A-record points to our server; if it already does, please contact support.'
-        : 'Failed to configure domain on the server.';
-      return NextResponse.json({ error: msg }, { status: 500 });
+      const { status, error } = vhostCreateProblem(err);
+      return NextResponse.json({ error }, { status });
     }
 
     await query(

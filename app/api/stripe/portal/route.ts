@@ -1,6 +1,7 @@
 import { NextResponse }   from 'next/server';
 import { authorizeGuild } from '@/lib/dashboardAuth';
 import { getStripe }      from '@/lib/stripe';
+import { isOwnBillingCustomer } from '@/lib/billingCustomer';
 import { getPreferredLang } from '@/lib/serverLang'
 import { publicPath } from '@/lib/routes'
 
@@ -35,6 +36,14 @@ export async function POST(req: Request): Promise<NextResponse> {
   const lang = await getPreferredLang();
 
   try {
+    // The portal belongs to the person who pays, not to whoever owns the server.
+    if (!(await isOwnBillingCustomer(auth.guild, auth.discordUserId))) {
+      return NextResponse.json(
+        { error: 'The billing of this server belongs to another account. Please contact support.' },
+        { status: 403 },
+      );
+    }
+
     const stripe  = getStripe();
     const session = await stripe.billingPortal.sessions.create({
       customer:   customerId,

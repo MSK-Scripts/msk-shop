@@ -11,11 +11,13 @@
  * the Stripe API (the source of truth):
  *   • Active/trialing subscription → guild tier + expires_at + stripe ids refreshed,
  *                                    customer mapping upserted.
- *   • A guild bound to a subscription that is no longer active (terminal status or
- *     gone from Stripe) → downgraded to basic, subscription id cleared.
+ *   • Past-due subscription → Stripe is still retrying the payment. Only the status
+ *                             is mirrored, the guild keeps its tier.
+ *   • A guild bound to a subscription that has ended (terminal status or gone from
+ *     Stripe) → downgraded to basic, subscription id cleared.
  *
  * It is precise (never a blanket mass-downgrade): a guild is only downgraded when
- * ITS specific subscription id is confirmed non-active in the data fetched from
+ * ITS specific subscription id is confirmed ended in the data fetched from
  * Stripe. Any Stripe API failure aborts the run WITHOUT touching the DB.
  *
  * Hosted bots are NOT auto-archived here (that destructive PM2/FS work stays in
@@ -78,6 +80,13 @@ function resolveTierFromPrice(priceId) {
 
 function isActiveStatus(status) {
   return status === 'active' || status === 'trialing';
+}
+
+// Mirror of `isEndedSubStatus` in lib/stripe.ts, where the reasons are.
+// tests/stripeReconcile.test.ts compares the two for every status.
+function isEndedStatus(status) {
+  return status === 'canceled' || status === 'unpaid'
+      || status === 'incomplete_expired' || status === 'paused';
 }
 
 async function main() {
@@ -172,7 +181,7 @@ async function main() {
       upserted++;
     }
 
-    // 3. Downgrade guilds bound to a subscription that is NOT active anymore.
+    // 3. Downgrade guilds bound to a subscription that has ended.
     //    Precise per-subscription check → never a blanket mass-downgrade.
     const [boundGuilds] = await pool.execute(
       `SELECT guild_id, stripe_subscription_id, is_hosted, custom_domain, domain_status
@@ -184,6 +193,18 @@ async function main() {
       const subId = row.stripe_subscription_id;
       const sub   = subsById.get(subId);
       if (sub && isActiveStatus(sub.status)) continue; // still paying; leave alone
+      if (sub && !isEndedStatus(sub.status)) {
+        // Payment open, retries running: mirror the status, keep the tier.
+        if (DRY_RUN) {
+          console.log(`[stripe-reconcile] would keep guild ${row.guild_id} (sub ${subId} ${sub.status})`);
+        } else {
+          await pool.execute(
+            'UPDATE ticketbot_guilds SET stripe_status = ? WHERE guild_id = ? AND stripe_subscription_id = ?',
+            [sub.status, row.guild_id, subId],
+          );
+        }
+        continue;
+      }
 
       if (DRY_RUN) {
         console.log(`[stripe-reconcile] would downgrade guild ${row.guild_id} → basic (sub ${subId} ${sub ? sub.status : 'missing'})`);
