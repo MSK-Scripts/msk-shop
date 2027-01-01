@@ -1,6 +1,6 @@
 # Allgemeine Geschäftsbedingungen (AGB)
 
-Stand: November 2026
+Stand: Januar 2027
 
 ## § 1 Geltungsbereich
 

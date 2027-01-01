@@ -1,6 +1,6 @@
 # Datenschutzerklärung
 
-Stand: November 2026
+Stand: Januar 2027
 
 Diese Datenschutzerklärung gilt für www.msk-scripts.de und die Subdomains docu., discord., paste. und s.msk-scripts.de sowie für die von MSK Scripts betriebenen Discord-Bots. Für **MSK Forms** (forms.msk-scripts.de) gilt eine eigene Datenschutzerklärung; MSK Paste und MSK Shortener haben zusätzlich Kurzhinweise auf ihren Seiten.
 
@@ -23,6 +23,8 @@ Ein Datenschutzbeauftragter ist gesetzlich nicht erforderlich und nicht bestellt
 ## 3. Hosting und Server-Logdateien
 
 Alle Dienste werden gehostet bei **netcup GmbH**, Daimlerstraße 25, 76185 Karlsruhe (Auftragsverarbeiter, AVV nach Art. 28 DSGVO; Serverstandort EU). Der Webserver protokolliert bei jedem Zugriff IP-Adresse, Datum/Uhrzeit, aufgerufene URL, HTTP-Status, übertragene Datenmenge, Referrer, Browser und Betriebssystem. Zweck: Betrieb, Sicherheit, Fehleranalyse. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO. Löschung nach **14 Tagen**, bei Sicherheitsvorfällen bis zur Klärung.
+
+**Sicherungen:** Datenbanken, Transkripte, Bilder und die Dateien gehosteter Bots sichern wir jeden Tag verschlüsselt. Eine Kopie liegt außerhalb unseres Servers bei der **Hetzner Online GmbH**, Industriestr. 25, 91710 Gunzenhausen (Auftragsverarbeiter, AVV nach Art. 28 DSGVO; Serverstandort Deutschland). Wir verschlüsseln die Daten vor der Übertragung, Hetzner kann sie nicht lesen. Zweck: Wiederherstellung nach einem Ausfall, einem Angriff oder versehentlichem Löschen. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO. Gelöschte Daten können in den Sicherungen noch bis zu **14 Monate** enthalten sein und fallen dann automatisch heraus.
 
 ## 4. Cookies und lokale Speicherung (§ 25 TDDDG)
 
@@ -106,6 +108,7 @@ Die Anmeldung mit Discord erfolgt über **Discord Inc.**, 444 De Haro Street, Sa
 | Empfänger | Zweck | Rolle | Sitz |
 |---|---|---|---|
 | netcup GmbH | Hosting | Auftragsverarbeiter | DE |
+| Hetzner Online GmbH | Verschlüsselte Kopie der Sicherungen | Auftragsverarbeiter | DE |
 | IONOS SE | E-Mail-Versand, DNS | Auftragsverarbeiter | DE |
 | Tebex Limited | Shop-Verkauf und Zahlung | eigenständig Verantwortlicher | UK (Angemessenheitsbeschluss) |
 | Stripe Payments Europe, Ltd. | Abo-Zahlungen | eigenständig Verantwortlicher | IE / USA (DPF, SCC) |
@@ -131,6 +134,7 @@ Die Anmeldung mit Discord erfolgt über **Discord Inc.**, 444 De Haro Street, Sa
 | Widerrufs-/Kündigungserklärungen | 3 Jahre zum Jahresende |
 | Sponsor-Verknüpfung (Discord-ID, GitHub-Konto) | bis du die Löschung verlangst oder das GitHub-Konto mit einem anderen Discord-Konto verknüpft wird |
 | Support-Anfragen | 12 Monate nach Abschluss |
+| Verschlüsselte Sicherungen (Abschnitt 3) | bis zu 14 Monate, auch für bereits gelöschte Daten |
 
 ## 13. Deine Rechte
 

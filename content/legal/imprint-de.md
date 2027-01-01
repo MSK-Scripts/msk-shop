@@ -81,4 +81,4 @@ Der Nutzung der hier veröffentlichten Kontaktdaten zur Übersendung nicht ausdr
 
 ---
 
-*Stand: November 2026*
+*Stand: Januar 2027*

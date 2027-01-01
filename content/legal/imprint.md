@@ -83,4 +83,4 @@ We hereby object to the use of the contact details published here for sending un
 
 ---
 
-*Last updated: November 2026*
+*Last updated: January 2027*

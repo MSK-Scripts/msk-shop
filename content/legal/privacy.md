@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: November 2026
+Last updated: January 2027
 
 This privacy policy applies to www.msk-scripts.de and the subdomains docu., discord., paste. and s.msk-scripts.de as well as to the Discord bots operated by MSK Scripts. A separate privacy policy applies to **MSK Forms** (forms.msk-scripts.de); MSK Paste and MSK Shortener additionally carry short notices on their own pages.
 
@@ -23,6 +23,8 @@ A data protection officer is not legally required and has not been appointed.
 ## 3. Hosting and server log files
 
 All services are hosted with **netcup GmbH**, Daimlerstraße 25, 76185 Karlsruhe (processor, data processing agreement under Art. 28 GDPR; server location EU). On every request the web server logs the IP address, date/time, requested URL, HTTP status, amount of data transferred, referrer, browser and operating system. Purpose: operation, security, error analysis. Legal basis: Art. 6 (1) (f) GDPR. Deletion after **14 days**, in the event of security incidents until the matter is resolved.
+
+**Backups:** We make an encrypted backup of databases, transcripts, images and the files of hosted bots every day. One copy is kept outside our server with **Hetzner Online GmbH**, Industriestr. 25, 91710 Gunzenhausen (processor, data processing agreement under Art. 28 GDPR; server location Germany). We encrypt the data before it is transferred, and Hetzner cannot read it. Purpose: recovery after an outage, an attack or accidental deletion. Legal basis: Art. 6 (1) (f) GDPR. Deleted data can remain in the backups for up to **14 months** and then drops out automatically.
 
 ## 4. Cookies and local storage (§ 25 TDDDG)
 
@@ -106,6 +108,7 @@ Signing in with Discord takes place via **Discord Inc.**, 444 De Haro Street, Sa
 | Recipient | Purpose | Role | Location |
 |---|---|---|---|
 | netcup GmbH | Hosting | Processor | DE |
+| Hetzner Online GmbH | Encrypted copy of the backups | Processor | DE |
 | IONOS SE | Email delivery, DNS | Processor | DE |
 | Tebex Limited | Shop sale and payment | Independent controller | UK (adequacy decision) |
 | Stripe Payments Europe, Ltd. | Subscription payments | Independent controller | IE / USA (DPF, SCC) |
@@ -131,6 +134,7 @@ Signing in with Discord takes place via **Discord Inc.**, 444 De Haro Street, Sa
 | Withdrawal/cancellation declarations | 3 years to the end of the year |
 | Sponsor link (Discord ID, GitHub account) | until you ask for deletion or the GitHub account is linked to another Discord account |
 | Support enquiries | 12 months after closure |
+| Encrypted backups (section 3) | up to 14 months, including data already deleted |
 
 ## 13. Your rights
 

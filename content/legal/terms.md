@@ -1,6 +1,6 @@
 # Terms and Conditions
 
-Last updated: November 2026
+Last updated: January 2027
 
 German statutory references (§ = section, Art. = article) are kept unchanged.
 
