@@ -15,7 +15,7 @@ import type { MailLang } from './trialEnding';
 
 export type { MailLang };
 
-const OWNER_LINE = 'Moritz Kohm, MSK Scripts, c/o Impressumservice Dein-Impressum, Stettiner Str. 41, 35410 Hungen';
+const OWNER_LINE = 'Moritz Kohm, MSK Scripts, Hauptstraße 103, 68535 Edingen-Neckarhausen';
 const CONTACT_MAIL = 'info@msk-scripts.de';
 
 /** Escape the few characters that could break out of the HTML body. */
